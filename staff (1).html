@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>민원 응대 가이드 · 직원용</title>
+<!--
+  ───────────────────────────────────────────────
+  [관리자 안내] 직원용 · 파일 하나로 동작 (외부 연결 없음)
+  - STATIONS(역 연락처), SCRIPTS(문의별 안내 멘트)만 고치면 됩니다.
+  - 내부 공유용입니다. 고객용 앱과 주소를 분리해 게시하세요.
+  ───────────────────────────────────────────────
+-->
+<style>
+
+  :root{
+    --line:#8B50A4;        /* 5호선 계열 보라 */
+    --line-soft:#F3ECF7;
+    --ink:#1D1D1F;
+    --sub:#5F6368;
+    --bg:#F6F7F9;
+    --card:#FFFFFF;
+    --bd:#E4E6EA;
+    --ok:#1E8E5A;
+    --warn:#C2410C;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif;
+       background:var(--bg);color:var(--ink);line-height:1.55;font-size:16px;word-break:keep-all}
+  a{color:inherit}
+  .wrap{max-width:560px;margin:0 auto;padding:0 16px 48px}
+
+  /* 헤더 */
+  header{background:var(--line);color:#fff;padding:22px 0 18px}
+  header .wrap{padding-bottom:0}
+  .eyebrow{font-size:13px;opacity:.85;letter-spacing:.02em}
+  h1{font-size:23px;line-height:1.3;margin-top:4px;font-weight:800}
+  .station-pick{margin-top:14px;display:flex;gap:8px;align-items:center}
+  .station-pick label{font-size:14px;opacity:.9;white-space:nowrap}
+  select{flex:1;font:inherit;font-size:17px;font-weight:700;padding:10px 12px;border-radius:12px;border:0;
+         background:#fff;color:var(--ink);appearance:none;
+         background-image:linear-gradient(45deg,transparent 50%,var(--line) 50%),linear-gradient(135deg,var(--line) 50%,transparent 50%);
+         background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+
+  /* 탭 */
+  .tabs{display:flex;background:#fff;border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}
+  .tabs button{flex:1;font:inherit;font-weight:700;font-size:15px;padding:14px 0;border:0;background:none;color:var(--sub);
+               border-bottom:3px solid transparent;cursor:pointer}
+  .tabs button[aria-selected="true"]{color:var(--line);border-bottom-color:var(--line)}
+
+  section{margin-top:20px}
+  h2{font-size:18px;font-weight:800;margin-bottom:10px}
+  h2 small{font-size:13px;color:var(--sub);font-weight:500;margin-left:6px}
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:var(--radius);padding:16px}
+
+  /* 역 연락처 카드 */
+  .callcard{display:flex;align-items:center;gap:14px}
+  .callcard .info{flex:1}
+  .callcard .name{font-size:20px;font-weight:800}
+  .callcard .num{font-size:15px;color:var(--sub)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:700;font-size:15px;
+       text-decoration:none;border-radius:12px;padding:12px 16px;border:0;cursor:pointer}
+  .btn-main{background:var(--line);color:#fff}
+  .btn-line{background:#fff;color:var(--line);border:1.5px solid var(--line)}
+  .btn-full{width:100%}
+
+  /* 상황 버튼 */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sit{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px 12px;text-align:left;font:inherit;cursor:pointer;
+       display:flex;flex-direction:column;gap:6px;min-height:92px}
+  .sit .ico{font-size:24px;line-height:1}
+  .sit .t{font-weight:700;font-size:15px;line-height:1.35}
+  .sit[aria-pressed="true"]{border-color:var(--line);background:var(--line-soft);box-shadow:0 0 0 1px var(--line) inset}
+  .answer{margin-top:12px;display:none}
+  .answer.show{display:block;animation:fade .2s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+  .steps{list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:10px;margin:4px 0 14px}
+  .steps li{counter-increment:s;position:relative;padding-left:34px}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;
+                    background:var(--line);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center}
+  .actions{display:flex;flex-wrap:wrap;gap:8px}
+  .note{font-size:13px;color:var(--sub);margin-top:10px}
+
+  /* 채널 */
+  .channels{display:flex;flex-direction:column;gap:10px}
+  .ch{display:flex;gap:12px;align-items:flex-start;text-decoration:none;background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px}
+  .ch .ico{font-size:22px;width:28px;text-align:center}
+  .ch b{display:block;font-size:16px}
+  .ch span{font-size:14px;color:var(--sub)}
+  .ch .go{margin-left:auto;color:var(--line);font-weight:800;align-self:center}
+
+  /* FAQ */
+  details{background:#fff;border:1px solid var(--bd);border-radius:14px;margin-bottom:8px}
+  summary{list-style:none;cursor:pointer;padding:14px 40px 14px 14px;font-weight:700;position:relative}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";position:absolute;right:16px;top:11px;font-size:22px;color:var(--line);font-weight:400}
+  details[open] summary::after{content:"−"}
+  details .a{padding:0 14px 14px;color:#333}
+
+  /* 만족도 */
+  .feedback{text-align:center}
+  .feedback .row{display:flex;gap:10px;justify-content:center;margin-top:10px}
+  .feedback .done{display:none;color:var(--ok);font-weight:700;margin-top:10px}
+
+  /* 직원용 */
+  .rule{display:flex;gap:14px;align-items:flex-start}
+  .rule + .rule{margin-top:14px;padding-top:14px;border-top:1px dashed var(--bd)}
+  .badge{flex:none;width:56px;height:56px;border-radius:14px;background:var(--line-soft);color:var(--line);
+         display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:12px}
+  .badge em{font-style:normal;font-size:18px}
+  .rule b{font-size:16px}
+  .say{display:block;margin-top:6px;background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px}
+  .say::before{content:"💬 "}
+  .check label{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--bd);cursor:pointer}
+  .check label:last-of-type{border-bottom:0}
+  .check input{width:20px;height:20px;margin-top:2px;accent-color:var(--line);flex:none}
+  .score{margin-top:12px;font-weight:800;color:var(--line)}
+
+  footer{margin-top:28px;text-align:center;font-size:12px;color:var(--sub)}
+  .todo{color:var(--warn);font-size:12px}
+  [hidden]{display:none!important}
+
+  :root{ --line:#1F4E8C; --line-soft:#E8F0FA; }
+  .dir a{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--bd);text-decoration:none}
+  .dir a:last-child{border-bottom:0}
+  .dir b{font-size:16px}
+  .dir span{color:var(--line);font-weight:700}
+  .dir .none{color:var(--sub);font-weight:500;font-size:14px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">서울교통공사 광화문영업사업소 · 직원용</div>
+    <h1>민원 응대<br>한 장 가이드</h1>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-t="rule" aria-selected="true">응대 수칙</button>
+  <button role="tab" data-t="script" aria-selected="false">문의별 멘트</button>
+</nav>
+
+<!-- 응대 수칙 -->
+<main class="wrap" data-v="rule">
+  <section>
+    <h2>대면 응대 3단계 수칙</h2>
+    <div class="card">
+      <div class="rule">
+        <div class="badge"><em>1</em>경청</div>
+        <div><b>끝까지 귀 기울여 듣기</b><br>말을 끊지 않고 끝까지 듣고, 고개 끄덕임과 맞장구로 공감을 표현합니다.
+          <span class="say">많이 불편하셨겠어요. 어떤 상황이었는지 말씀해 주시겠어요?</span></div>
+      </div>
+      <div class="rule">
+        <div class="badge"><em>2</em>미소</div>
+        <div><b>밝은 미소와 첫인사</b><br>고객과 눈을 맞추고 먼저 인사해 긍정적인 첫인상을 만듭니다.
+          <span class="say">안녕하세요, 무엇을 도와드릴까요?</span></div>
+      </div>
+      <div class="rule">
+        <div class="badge"><em>3</em>설명</div>
+        <div><b>명확하고 자세하게 설명</b><br>조치 결과와 규정을 쉬운 말로 설명하고, 다음에 할 일을 알려드립니다.
+          <span class="say">규정상 ○○은 어렵지만, 대신 △△ 방법으로 도와드릴 수 있습니다.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>전화 응대 4단계</h2>
+    <div class="card">
+      <div class="rule"><div class="badge"><em>1</em>첫인사</div>
+        <div><b>소속·이름 밝히기</b><span class="say">정성을 다하겠습니다. ○○역 ○○○입니다. 무엇을 도와드릴까요?</span></div></div>
+      <div class="rule"><div class="badge"><em>2</em>연결</div>
+        <div><b>담당자 연결 · 부재 시 메모</b><span class="say">정확한 안내를 위해 담당자에게 연결해 드리겠습니다. 끊어지면 ○○○-○○○○로 다시 걸어 주세요.</span></div></div>
+      <div class="rule"><div class="badge"><em>3</em>확인</div>
+        <div><b>추가 문의 확인</b><span class="say">혹시 더 궁금하신 점 있으십니까?</span></div></div>
+      <div class="rule"><div class="badge"><em>4</em>끝인사</div>
+        <div><b>고객이 먼저 끊은 뒤 종료</b><span class="say">감사합니다. 좋은 하루 보내세요.</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>사업소 역 연락처<small>누르면 바로 연결</small></h2>
+    <div class="card dir" id="dir"></div>
+  </section>
+</main>
+
+<!-- 문의별 멘트 -->
+<main class="wrap" data-v="script" hidden>
+  <section>
+    <h2>자주 받는 문의, 이렇게 안내해요</h2>
+    <div id="scripts"></div>
+  </section>
+</main>
+
+<footer class="wrap">
+  광화문영업사업소 고객만족도 향상 실행과제 · 시범 운영판<br>
+  <span id="updated"></span>
+</footer>
+
+<script>
+/* =========================================================
+   수정할 곳
+   ========================================================= */
+const UPDATED = "2026. 12.";
+const CALL_CENTER = "1577-1234";
+
+const STATIONS = [
+  { name:"마포역", line:"5호선", phone:"02-6311-5281" },
+  { name:"공덕역", line:"5호선", phone:"02-6311-5291" },
+  { name:"애오개역", line:"5호선", phone:"02-6311-5301" },
+  { name:"서대문역", line:"5호선", phone:"02-6311-5321" },
+  { name:"광화문역", line:"5호선", phone:"02-6311-5331" },
+  { name:"종로3가역", line:"5호선", phone:"02-6311-5341" },
+  { name:"동대문역사문화공원역", line:"5호선", phone:"02-6311-5361" },
+  { name:"청구역", line:"5호선", phone:"02-6311-5371" },
+  { name:"신금호역", line:"5호선", phone:"02-6311-5381" },
+  { name:"행당역", line:"5호선", phone:"02-6311-5391" },
+  { name:"마장역", line:"5호선", phone:"02-6311-5411" },
+  { name:"답십리역", line:"5호선", phone:"02-6311-5421" },
+  { name:"장한평역", line:"5호선", phone:"02-6311-5431" },
+  { name:"군자역", line:"5호선", phone:"02-6311-5441" },
+  { name:"아차산역", line:"5호선", phone:"02-6311-5451" },
+  { name:"광나루역", line:"5호선", phone:"02-6311-5461" },
+  { name:"천호역", line:"5호선", phone:"02-6311-5471" }
+];
+
+const SCRIPTS = [
+  ["🎒 물건을 잃어버렸어요",
+   ["내리신 시각과 타셨던 칸 위치(승강장 바닥 번호)를 먼저 여쭤봅니다.",
+    "“역에서 습득된 물건은 ‘경찰민원24’에 등록됩니다. 회원가입 없이 검색하실 수 있어요.”",
+    "“고객센터 1577-1234에서 2번을 누르시면 유실물센터로 연결됩니다. 운영시간은 평일 9시부터 18시입니다.”"]],
+  ["💳 교통카드가 안 찍혀요 / 요금이 이상해요",
+   ["카드와 상황(어느 게이트, 몇 시)을 확인합니다.",
+    "“확인해 보니 ○○ 때문입니다. 지금 바로 ○○로 처리해 드리겠습니다.”",
+    "처리가 어려우면 대신 할 수 있는 방법을 함께 안내합니다."]],
+  ["🌡️ 열차가 덥거나 추워요",
+   ["“고객센터 1577-1234로 문자 주시면 기관사에게 바로 전달됩니다. 열차 번호를 함께 적어 주시면 더 빠릅니다.”",
+    "“AI 챗봇 ‘또타24’로도 접수하실 수 있습니다.”"]],
+  ["😠 화가 난 고객",
+   ["말을 끊지 않고 끝까지 듣습니다. (경청)",
+    "“많이 불편하셨겠습니다. 불편을 드려 죄송합니다.” 사과는 상황에 대해, 짧고 분명하게.",
+    "가능한 것과 불가능한 것을 구분해 설명하고, 처리 후 결과를 다시 알려드립니다. (설명)",
+    "폭언·위협이 계속되면 혼자 대응하지 말고 동료·책임자와 함께 대응합니다."]],
+  ["📝 건의하고 싶다는 고객",
+   ["“말씀 감사합니다. 홈페이지 ‘고객의 소리’에 남겨 주시면 담당 부서가 확인 후 답변드립니다.”",
+    "역에서 바로 개선할 수 있는 내용은 근무일지에 기록하고 공유합니다."]]
+];
+
+/* ========================================================= */
+
+const $ = s => document.querySelector(s);
+const telHref = n => "tel:" + n.replace(/[^0-9]/g,"");
+
+// 탭
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected", x===b));
+  document.querySelectorAll("main[data-v]").forEach(m=>m.hidden = m.dataset.v!==b.dataset.t);
+  window.scrollTo({top:0});
+});
+
+// 역 연락처
+$("#dir").innerHTML = STATIONS.map(s=> s.phone
+  ? `<a href="${telHref(s.phone)}"><b>${s.name} <small style="color:var(--sub);font-weight:500">${s.line}</small></b><span>📞 ${s.phone}</span></a>`
+  : `<a><b>${s.name} <small style="color:var(--sub);font-weight:500">${s.line}</small></b><span class="none">번호 등록 예정</span></a>`
+).join("") + `<a href="${telHref(CALL_CENTER)}"><b>고객센터 (24시간)</b><span>📞 ${CALL_CENTER}</span></a>`;
+
+// 문의별 멘트
+$("#scripts").innerHTML = SCRIPTS.map(([t,lines],i)=>
+  `<details${i===0?" open":""}><summary>${t}</summary><div class="a"><ol class="steps">${lines.map(l=>`<li>${l}</li>`).join("")}</ol></div></details>`
+).join("");
+
+
+$("#updated").textContent = "정보 기준: " + UPDATED;
+</script>
+</body>
+</html>
