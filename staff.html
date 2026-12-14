@@ -7,7 +7,7 @@
 <!--
   ───────────────────────────────────────────────
   [관리자 안내] 직원용 · 파일 하나로 동작 (외부 연결 없음)
-  - STATIONS(역 연락처), SCRIPTS(문의별 안내 멘트), CHECKS(자가점검)만 고치면 됩니다.
+  - STATIONS(역 연락처), SCRIPTS(문의별 안내 멘트)만 고치면 됩니다.
   - 내부 공유용입니다. 고객용 앱과 주소를 분리해 게시하세요.
   ───────────────────────────────────────────────
 -->
@@ -128,7 +128,6 @@
   .dir b{font-size:16px}
   .dir span{color:var(--line);font-weight:700}
   .dir .none{color:var(--sub);font-weight:500;font-size:14px}
-  .reset{margin-top:10px;font-size:14px;padding:8px 12px}
 </style>
 </head>
 <body>
@@ -143,7 +142,6 @@
 <nav class="tabs" role="tablist">
   <button role="tab" data-t="rule" aria-selected="true">응대 수칙</button>
   <button role="tab" data-t="script" aria-selected="false">문의별 멘트</button>
-  <button role="tab" data-t="check" aria-selected="false">자가점검</button>
 </nav>
 
 <!-- 응대 수칙 -->
@@ -194,16 +192,6 @@
   <section>
     <h2>자주 받는 문의, 이렇게 안내해요</h2>
     <div id="scripts"></div>
-  </section>
-</main>
-
-<!-- 자가점검 -->
-<main class="wrap" data-v="check" hidden>
-  <section>
-    <h2>오늘의 응대 자가점검<small>근무 전 1분</small></h2>
-    <div class="card check" id="check"></div>
-    <div class="score" id="score"></div>
-    <button class="btn btn-line reset" id="reset">처음부터 다시</button>
   </section>
 </main>
 
@@ -261,13 +249,6 @@ const SCRIPTS = [
     "역에서 바로 개선할 수 있는 내용은 근무일지에 기록하고 공유합니다."]]
 ];
 
-const CHECKS = [
-  "출근 후 거울 앞에서 표정·복장을 확인했다",
-  "오늘 근무 역의 엘리베이터·화장실·출구 위치를 바로 안내할 수 있다",
-  "유실물 문의 시 ‘경찰민원24’와 1577-1234(2번)를 안내할 수 있다",
-  "고객의 말을 끊지 않고 끝까지 들었다",
-  "규정상 안 되는 일은 ‘대신 할 수 있는 방법’과 함께 설명했다"
-];
 /* ========================================================= */
 
 const $ = s => document.querySelector(s);
@@ -291,15 +272,6 @@ $("#scripts").innerHTML = SCRIPTS.map(([t,lines],i)=>
   `<details${i===0?" open":""}><summary>${t}</summary><div class="a"><ol class="steps">${lines.map(l=>`<li>${l}</li>`).join("")}</ol></div></details>`
 ).join("");
 
-// 자가점검
-$("#check").innerHTML = CHECKS.map((c,i)=>`<label><input type="checkbox"><span>${c}</span></label>`).join("");
-function updateScore(){
-  const n = document.querySelectorAll("#check input:checked").length;
-  $("#score").textContent = n===CHECKS.length ? "✅ 모두 확인! 오늘도 친절한 하루 되세요." : `${n} / ${CHECKS.length} 확인`;
-}
-$("#check").addEventListener("change", updateScore);
-$("#reset").onclick = ()=>{ document.querySelectorAll("#check input").forEach(i=>i.checked=false); updateScore(); };
-updateScore();
 
 $("#updated").textContent = "정보 기준: " + UPDATED;
 </script>

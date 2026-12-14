@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>한 번에 따라가는 VOC 지도 · 고객용</title>
+<title>광화문사업소 VOC 통합 페이지</title>
 <!--
   ───────────────────────────────────────────────
   [관리자 안내] 고객용 · 파일 하나로 동작 (외부 연결 없음)
@@ -127,6 +127,7 @@
   .todo{color:var(--warn);font-size:12px}
   [hidden]{display:none!important}
 
+  h1.one{white-space:nowrap;font-size:clamp(17px,5.6vw,23px)}
   .loc{margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .btn-loc{background:rgba(255,255,255,.18);color:#fff;border:1.5px solid rgba(255,255,255,.7);padding:9px 14px;font-size:14px}
   .btn-loc:disabled{opacity:.6}
@@ -138,7 +139,7 @@
 <header>
   <div class="wrap">
     <div class="eyebrow">서울교통공사 광화문영업사업소 · 고객 안내</div>
-    <h1>한 번에 따라가는<br>VOC 지도</h1>
+    <h1 class="one">광화문사업소 VOC 통합 페이지</h1>
     <div class="station-pick">
       <label for="station">지금 계신 역</label>
       <select id="station" aria-label="역 선택"></select>
@@ -202,8 +203,8 @@
 const CONFIG = {
   callCenter: "1577-1234",                         // 고객센터 (24시간, 전화·문자)
   lostFoundUrl: "https://minwon24.police.go.kr",  // 경찰민원24 (유실물 통합)
-  vocUrl: "https://www.seoulmetro.co.kr",         // 고객의 소리 (확인 필요)
-  chatbotUrl: "https://www.seoulmetro.co.kr",     // AI 챗봇 '또타24' (확인 필요)
+  vocUrl: "https://www.seoulmetro.co.kr:444/kr/page.do?menuIdx=376",  // 고객의 소리·칭찬
+  chatbotUrl: "https://chat.seoulmetro.co.kr/",                       // AI 챗봇 '또타24'
   lostCenterHours: "평일 9시~18시",
   surveyUrl: "",                                   // 만족도 설문 링크(비우면 버튼만)
   maxDistanceKm: 1.5,                              // 이보다 멀면 '사업소 역 근처가 아님'으로 처리
