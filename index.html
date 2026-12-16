@@ -8,6 +8,7 @@
   ───────────────────────────────────────────────
   [관리자 안내] 고객용 · 파일 하나로 동작 (외부 연결 없음)
   1) 아래 <script>의 CONFIG / STATIONS 만 고치면 내용이 바뀝니다.
+  ※ 다국어: 한국어 기본, ?lang=en|zh|ja 또는 화면 위 언어 버튼. 번역은 UI·SIT_T·FAQ_T에서 수정
   2) FAQ: COMMON_FAQ(전 역 공통) · STATION_FAQ(역ID별)  ← 2026.10. 직원 전수조사 반영
   3) 역이 정해지는 순서
      ① QR 주소의 ?s=역ID  (예: ...?s=gongdeok)  ← 가장 정확
@@ -139,6 +140,11 @@
   .chip[aria-selected="true"]{background:var(--line);border-color:var(--line);color:#fff}
   .tag{font-style:normal;font-size:12px;font-weight:800;color:var(--line);background:var(--line-soft);border-radius:6px;padding:2px 6px;margin-right:6px;vertical-align:1px}
   .more{margin-top:4px;font-size:15px}
+  .station-pick select{min-width:0;width:100%;padding-right:34px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+  .langs{display:flex;gap:4px;justify-content:flex-end;margin:-8px 0 8px;flex-wrap:wrap}
+  .langs button{font:inherit;font-size:13px;font-weight:700;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:6px 10px;min-height:32px;cursor:pointer}
+  .langs button[aria-pressed="true"]{background:#fff;color:var(--line);border-color:#fff}
+  .ko-name{display:block;font-size:13px;color:var(--sub);font-weight:500}
   .loc-msg{font-size:13px;opacity:.95;flex:1;min-width:150px}
 </style>
 </head>
@@ -146,14 +152,15 @@
 
 <header>
   <div class="wrap">
-    <div class="eyebrow">서울교통공사 광화문영업사업소 · 고객 안내</div>
-    <h1 class="one">광화문사업소 VOC 통합 페이지</h1>
+    <nav class="langs" id="langs" aria-label="Language"></nav>
+    <div class="eyebrow" data-i="eyebrow">서울교통공사 광화문영업사업소 · 고객 안내</div>
+    <h1 class="one" data-i="title">광화문사업소 VOC 통합 페이지</h1>
     <div class="station-pick">
-      <label for="station">지금 계신 역</label>
+      <label for="station" data-i="here">지금 계신 역</label>
       <select id="station" aria-label="역 선택"></select>
     </div>
     <div class="loc">
-      <button class="btn btn-loc" id="btn-loc">📍 내 위치로 찾기</button>
+      <button class="btn btn-loc" id="btn-loc" data-i="locate">📍 내 위치로 찾기</button>
       <span class="loc-msg" id="loc-msg" aria-live="polite"></span>
     </div>
   </div>
@@ -166,12 +173,12 @@
         <div class="name" id="st-name">-</div>
         <div class="num" id="st-num">역 고객안전실</div>
       </div>
-      <a class="btn btn-main" id="st-call" href="#">📞 전화하기</a>
+      <a class="btn btn-main" id="st-call" href="#" data-i="call">📞 전화하기</a>
     </div>
   </section>
 
   <section>
-    <h2>어떤 도움이 필요하세요?<small>누르면 방법이 나와요</small></h2>
+    <h2><span data-i="help">어떤 도움이 필요하세요?</span><small data-i="helpSmall">누르면 방법이 나와요</small></h2>
     <div class="grid" id="situations"></div>
     <div class="answer card" id="answer" aria-live="polite"></div>
   </section>
@@ -184,25 +191,25 @@
   </section>
 
   <section>
-    <h2>민원 접수 창구 한눈에 보기</h2>
+    <h2 data-i="chTitle">민원 접수 창구 한눈에 보기</h2>
     <div class="channels" id="channels"></div>
   </section>
 
   <section>
     <div class="card feedback">
-      <b>이 안내가 도움이 되었나요?</b>
+      <b data-i="fbQ">이 안내가 도움이 되었나요?</b>
       <div class="row" id="fb-row">
-        <button class="btn btn-line" data-fb="yes">👍 도움이 됐어요</button>
-        <button class="btn btn-line" data-fb="no">👎 아쉬워요</button>
+        <button class="btn btn-line" data-fb="yes" data-i="fbYes">👍 도움이 됐어요</button>
+        <button class="btn btn-line" data-fb="no" data-i="fbNo">👎 아쉬워요</button>
       </div>
-      <div class="done" id="fb-done">소중한 의견 감사합니다!</div>
+      <div class="done" id="fb-done" data-i="fbDone">소중한 의견 감사합니다!</div>
       <div id="fb-more"></div>
     </div>
   </section>
 </main>
 
 <footer class="wrap">
-  광화문영업사업소 고객만족도 향상 실행과제 · 시범 운영판<br>역 위치 데이터 © OpenStreetMap contributors<br>
+  <span data-i="footer">광화문영업사업소 고객만족도 향상 실행과제 · 시범 운영판</span><br>역 위치 데이터 © OpenStreetMap contributors<br>
   <span id="updated"></span>
 </footer>
 
@@ -334,6 +341,227 @@ const STATIONS = [
   { id:"cheonho", name:"천호역", line:"5호선", phone:"02-6311-5471", lat:37.538331, lng:127.123324 }
   // 역별 FAQ는 위의 STATION_FAQ에서 역ID로 관리합니다
 ];
+/* =========================================================
+   다국어 (ko 기본 · en · zh · ja)
+   - UI: 화면 문구  /  NAMES: 역 이름  /  FAQ_T: FAQ 번역(한국어 FAQ와 같은 순서)
+   - 한국어 내용을 고치면 같은 위치의 번역도 함께 고쳐 주세요.
+   ========================================================= */
+const LANGS = [["ko","한국어"],["en","English"],["zh","中文"],["ja","日本語"]];
+
+const UI = {
+ko:{
+  eyebrow:"서울교통공사 광화문영업사업소 · 고객 안내", title:"광화문사업소 VOC 통합 페이지", docTitle:"광화문사업소 VOC 통합 페이지",
+  here:"지금 계신 역", locate:"📍 내 위치로 찾기", call:"📞 전화하기",
+  office:"고객안전실", cc:"고객센터", h24:"24시간", line:n=>`${n}호선`,
+  help:"어떤 도움이 필요하세요?", helpSmall:"누르면 방법이 나와요",
+  faqTitle:st=>`${st} 자주 묻는 질문`, more:n=>`다른 질문 ${n}개 더 보기 ▼`, moreNoLocal:n=>`자주 묻는 질문 ${n}개 보기 ▼`, fold:"접기 ▲",
+  all:"전체", ours:"우리 역", cats:{"길·출구":"길·출구","환승":"환승","시설":"시설","요금·카드":"요금·카드","기타":"기타"},
+  chTitle:"민원 접수 창구 한눈에 보기",
+  chCC:"24시간 · 전화와 문자 모두 가능 · 사진·영상 첨부 OK", chBot:"AI 챗봇 ‘또타24’", chBotD:"냉난방 민원, 역 정보 안내 등 24시간",
+  chVoc:"고객의 소리 (홈페이지)", chVocD:"불편·건의·칭찬 접수, 처리 결과 회신", chTell:"역 직원에게 직접 말씀해 주세요",
+  fbQ:"이 안내가 도움이 되었나요?", fbYes:"👍 도움이 됐어요", fbNo:"👎 아쉬워요", fbDone:"소중한 의견 감사합니다!", fbMore:"한 줄 의견 남기기",
+  footer:"광화문영업사업소 고객만족도 향상 실행과제 · 시범 운영판", updated:"정보 기준: ",
+  noGeo:"이 기기에서는 위치 기능을 쓸 수 없어요. 역을 직접 골라 주세요.", locating:"위치를 확인하는 중…", noCoords:"등록된 역 좌표가 없어요.",
+  far:(st,km)=>`가까운 사업소 역이 없어요 (가장 가까운 ${st} ${km}km). 역을 직접 골라 주세요.`,
+  near:(st,m,bad)=>`📍 ${st} 근처예요 (약 ${m}m${bad?" · 위치 오차가 클 수 있어요":""}). 다르면 위에서 바꿔 주세요.`,
+  alt:st=>`혹시 ${st}인가요?`, switched:st=>`${st}(으)로 바꿨어요.`,
+  denied:"위치 권한이 꺼져 있어요. 역을 직접 골라 주세요.", failed:"지하에서는 위치가 잘 안 잡힐 수 있어요. 역을 직접 골라 주세요.", qr:"QR로 들어오셨어요."
+},
+en:{
+  eyebrow:"Seoul Metro · Gwanghwamun District Office", title:"Station Help & Contact Guide", docTitle:"Station Help & Contact Guide · Seoul Metro",
+  here:"Your station", locate:"📍 Find my station", call:"📞 Call",
+  office:"Station office", cc:"Customer Center", h24:"24 hours", line:n=>`Line ${n}`,
+  help:"What do you need help with?", helpSmall:"Tap to see what to do",
+  faqTitle:st=>`FAQ · ${st}`, more:n=>`See ${n} more questions ▼`, moreNoLocal:n=>`See ${n} common questions ▼`, fold:"Show less ▲",
+  all:"All", ours:"This station", cats:{"길·출구":"Exits","환승":"Transfer","시설":"Facilities","요금·카드":"Fares & cards","기타":"Other"},
+  chTitle:"All ways to contact us",
+  chCC:"24 hours · call or text · photos and videos OK (Korean)", chBot:"AI chatbot ‘Ttota 24’", chBotD:"Train temperature requests, station info, 24 hours",
+  chVoc:"Customer feedback (website)", chVocD:"Complaints, suggestions and compliments, with a reply", chTell:"Please speak to station staff",
+  fbQ:"Was this page helpful?", fbYes:"👍 Yes", fbNo:"👎 Not really", fbDone:"Thank you for your feedback!", fbMore:"Leave a short comment",
+  footer:"Seoul Metro Gwanghwamun District Office · pilot service", updated:"Information as of ",
+  noGeo:"Location is not available on this device. Please choose your station.", locating:"Checking your location…", noCoords:"No station locations are registered.",
+  far:(st,km)=>`No station of this office is nearby (closest: ${st}, ${km} km). Please choose your station.`,
+  near:(st,m,bad)=>`📍 You are near ${st} (about ${m} m${bad?" · location may be inaccurate":""}). If not, change it above.`,
+  alt:st=>`Are you at ${st}?`, switched:st=>`Changed to ${st}.`,
+  denied:"Location access is off. Please choose your station.", failed:"Location is often unavailable underground. Please choose your station.", qr:"Opened from a station QR code."
+},
+zh:{
+  eyebrow:"首尔交通公社 · 光化门营业事业所", title:"车站服务与咨询指南", docTitle:"车站服务与咨询指南 · 首尔交通公社",
+  here:"您所在的车站", locate:"📍 按我的位置查找", call:"📞 拨打电话",
+  office:"站务室", cc:"客服中心", h24:"24小时", line:n=>`${n}号线`,
+  help:"您需要什么帮助？", helpSmall:"点击查看处理方法",
+  faqTitle:st=>`${st} 常见问题`, more:n=>`查看其他 ${n} 个问题 ▼`, moreNoLocal:n=>`查看 ${n} 个常见问题 ▼`, fold:"收起 ▲",
+  all:"全部", ours:"本站", cats:{"길·출구":"出口","환승":"换乘","시설":"设施","요금·카드":"票价·交通卡","기타":"其他"},
+  chTitle:"所有咨询渠道",
+  chCC:"24小时 · 可打电话或发短信 · 可附照片和视频（韩语）", chBot:"AI聊天机器人「Ttota 24」", chBotD:"车厢冷暖气诉求、车站信息等，24小时",
+  chVoc:"顾客之声（官网）", chVocD:"受理不便、建议、表扬，并回复处理结果", chTell:"请直接告诉车站工作人员",
+  fbQ:"本页面对您有帮助吗？", fbYes:"👍 有帮助", fbNo:"👎 不太满意", fbDone:"感谢您的宝贵意见！", fbMore:"留下一句意见",
+  footer:"首尔交通公社光化门营业事业所 · 试运行", updated:"信息更新：",
+  noGeo:"此设备无法使用定位功能，请直接选择车站。", locating:"正在确认位置…", noCoords:"没有登记的车站坐标。",
+  far:(st,km)=>`附近没有本事业所的车站（最近：${st}，${km}公里）。请直接选择车站。`,
+  near:(st,m,bad)=>`📍 您在${st}附近（约${m}米${bad?" · 位置可能有误差":""}）。如不对，请在上方更改。`,
+  alt:st=>`您是在${st}吗？`, switched:st=>`已切换到${st}。`,
+  denied:"定位权限已关闭，请直接选择车站。", failed:"地下可能无法定位，请直接选择车站。", qr:"已通过车站二维码进入。"
+},
+ja:{
+  eyebrow:"ソウル交通公社 · 光化門営業事業所", title:"駅のご案内・お問い合わせ", docTitle:"駅のご案内・お問い合わせ · ソウル交通公社",
+  here:"現在の駅", locate:"📍 現在地から探す", call:"📞 電話する",
+  office:"駅事務室", cc:"お客様センター", h24:"24時間", line:n=>`${n}号線`,
+  help:"どんなことでお困りですか？", helpSmall:"タップすると対処法が出ます",
+  faqTitle:st=>`${st} よくある質問`, more:n=>`ほかの質問 ${n}件を見る ▼`, moreNoLocal:n=>`よくある質問 ${n}件を見る ▼`, fold:"閉じる ▲",
+  all:"すべて", ours:"この駅", cats:{"길·출구":"出口","환승":"乗り換え","시설":"施設","요금·카드":"運賃・カード","기타":"その他"},
+  chTitle:"お問い合わせ窓口一覧",
+  chCC:"24時間 · 電話・ショートメッセージ可 · 写真・動画添付OK（韓国語）", chBot:"AIチャットボット「Ttota 24」", chBotD:"車内の冷暖房のご要望、駅の案内など 24時間",
+  chVoc:"お客様の声（ホームページ）", chVocD:"ご不便・ご提案・お褒めの言葉を受付、結果を回答", chTell:"駅係員に直接お声がけください",
+  fbQ:"このページは役に立ちましたか？", fbYes:"👍 役に立った", fbNo:"👎 いまひとつ", fbDone:"ご意見ありがとうございます！", fbMore:"ひとことご意見を書く",
+  footer:"ソウル交通公社 光化門営業事業所 · 試行運用版", updated:"情報基準：",
+  noGeo:"この端末では位置情報を使えません。駅を選んでください。", locating:"位置を確認しています…", noCoords:"登録された駅の座標がありません。",
+  far:(st,km)=>`近くに当事業所の駅がありません（最寄り：${st} ${km}km）。駅を選んでください。`,
+  near:(st,m,bad)=>`📍 ${st}の近くです（約${m}m${bad?" · 誤差が大きい可能性があります":""}）。違う場合は上で変更してください。`,
+  alt:st=>`もしかして${st}ですか？`, switched:st=>`${st}に変更しました。`,
+  denied:"位置情報の許可がオフです。駅を選んでください。", failed:"地下では位置情報が取れないことがあります。駅を選んでください。", qr:"駅のQRコードから開きました。"
+}};
+
+/* 역 이름 (외국어는 한국어 역명을 함께 표시) */
+const NAMES = {
+  en:{mapo:"Mapo",gongdeok:"Gongdeok",aeogae:"Aeogae",seodaemun:"Seodaemun",gwanghwamun:"Gwanghwamun",jongno3ga:"Jongno 3-ga",ddp:"Dongdaemun History & Culture Park",cheonggu:"Cheonggu",singeumho:"Singeumho",haengdang:"Haengdang",majang:"Majang",dapsimni:"Dapsimni",janghanpyeong:"Janghanpyeong",gunja:"Gunja",achasan:"Achasan",gwangnaru:"Gwangnaru",cheonho:"Cheonho"},
+  zh:{mapo:"麻浦",gongdeok:"孔德",aeogae:"兒嶺",seodaemun:"西大门",gwanghwamun:"光化门",jongno3ga:"钟路3街",ddp:"东大门历史文化公园",cheonggu:"青丘",singeumho:"新金湖",haengdang:"杏堂",majang:"马场",dapsimni:"踏十里",janghanpyeong:"长汉坪",gunja:"君子",achasan:"峨嵯山",gwangnaru:"广渡口",cheonho:"千户"},
+  ja:{mapo:"マポ(麻浦)",gongdeok:"コンドク(孔徳)",aeogae:"エオゲ",seodaemun:"ソデムン(西大門)",gwanghwamun:"クァンファムン(光化門)",jongno3ga:"チョンノサムガ(鍾路3街)",ddp:"東大門歴史文化公園",cheonggu:"チョング(青丘)",singeumho:"シングムホ(新金湖)",haengdang:"ヘンダン(杏堂)",majang:"マジャン(馬場)",dapsimni:"タプシムニ(踏十里)",janghanpyeong:"チャンハンピョン(長漢坪)",gunja:"クンジャ(君子)",achasan:"アチャサン(峨嵯山)",gwangnaru:"クァンナル",cheonho:"チョノ(千戸)"}
+};
+
+/* 상황별 안내 (o: 역 고객안전실 번호가 있으면 true, st: 역 이름, cc: 고객센터 번호) */
+const SIT_T = {
+en:({st,o,cc,h})=>[
+  {t:"I lost something", steps:["If you left it on a train, remember <b>the time you got off</b> and <b>which car</b> (the number on the platform floor).",`Tell station staff, or call the Customer Center <b>${cc}</b> (press 2 for Lost & Found).`,"Items found in stations are registered on <b>Police Civil Service 24 (경찰민원24)</b>. You can search without signing up."], labels:["Police Civil Service 24",`📞 ${cc}`], note:`Line 1–8 Lost & Found Centers: weekdays 9:00–18:00`},
+  {t:"My card, gate or ticket machine isn't working", steps:["Press the <b>call button</b> on the emergency gate or ticket machine to talk to staff right away.",`If you can't, please call the <b>${o?st+" station office":"Customer Center"}</b>.`], labels:[`📞 Call ${o?"station office":"Customer Center"}`]},
+  {t:"The train is too hot or cold", steps:[`Send a text to <b>${cc}</b>. Adding the train number makes it faster.`,"You can also report it to the AI chatbot ‘Ttota 24’ (Korean)."], labels:["✉️ Send a text","Ttota 24 chatbot"]},
+  {t:"It's an emergency", steps:["If a life is in danger or a crime is happening, call <b>112 (police) or 119 (fire/ambulance)</b> first.",`For situations on the subway, call or text <b>${cc}</b> (24 hours). Station staff, security and the control center are notified right away.`], labels:["📞 112","📞 119",`✉️ Text ${cc}`]},
+  {t:"I have a complaint or suggestion", steps:["Leave it on <b>Customer feedback (고객의 소리)</b> on our website. The team in charge will check it and reply.",`For urgent matters, call <b>${cc}</b>.`], labels:["Customer feedback",`📞 ${cc}`]},
+  {t:"I want to praise a staff member", steps:["Leave a compliment on Customer feedback with the <b>station name, date and time</b>.","Your compliment will be passed on to the staff member."], labels:["Leave a compliment"]}
+],
+zh:({st,o,cc})=>[
+  {t:"我丢了东西", steps:["如果落在列车上，请记住<b>下车时间</b>和<b>车厢位置</b>（站台地面上的编号）。",`请告诉车站工作人员，或拨打客服中心 <b>${cc}</b>（按2转失物中心）。`,"车站捡到的物品会登记在<b>警察民愿24（경찰민원24）</b>上，无需注册即可查询。"], labels:["警察民愿24",`📞 ${cc}`], note:"1～8号线失物中心：工作日 9:00～18:00"},
+  {t:"交通卡、闸机或售票机有问题", steps:["按下紧急闸门或售票机上的<b>呼叫按钮</b>，即可与工作人员通话。",`如无法呼叫，请拨打<b>${o?st+"站务室":"客服中心"}</b>。`], labels:[`📞 拨打${o?"站务室":"客服中心"}`]},
+  {t:"车厢太热或太冷", steps:[`请发短信至 <b>${cc}</b>，附上列车号会更快。`,"也可以通过AI聊天机器人「Ttota 24」反映（韩语）。"], labels:["✉️ 发短信","Ttota 24 聊天机器人"]},
+  {t:"紧急情况", steps:["如有生命危险或犯罪情况，请先拨打 <b>112（警察）或 119（消防·急救）</b>。",`地铁内的情况可拨打或发短信至 <b>${cc}</b>（24小时），会立即通知车站、安保人员和控制中心。`], labels:["📞 112","📞 119",`✉️ 短信 ${cc}`]},
+  {t:"我有不便或建议", steps:["请在官网<b>顾客之声（고객의 소리）</b>留言，负责部门确认后会回复您。",`紧急事项请拨打 <b>${cc}</b>。`], labels:["顾客之声",`📞 ${cc}`]},
+  {t:"我想表扬工作人员", steps:["请在顾客之声中写明<b>车站名称、日期和时间</b>后留下表扬。","您的表扬一定会转达给该工作人员。"], labels:["留下表扬"]}
+],
+ja:({st,o,cc})=>[
+  {t:"忘れ物・落とし物をした", steps:["車内に忘れた場合は、<b>降りた時刻</b>と<b>乗っていた車両の位置</b>（ホームの床の番号）を覚えておいてください。",`駅係員か、お客様センター <b>${cc}</b>（2番：遺失物センター）にお知らせください。`,"駅で拾われた物は<b>警察民願24（경찰민원24）</b>に登録されます。会員登録なしで検索できます。"], labels:["警察民願24",`📞 ${cc}`], note:"1～8号線 遺失物センター：平日 9:00～18:00"},
+  {t:"交通カード・改札・券売機が使えない", steps:["非常ゲートや券売機の<b>呼び出しボタン</b>を押すと、すぐに係員と話せます。",`押せない場合は<b>${o?st+"駅事務室":"お客様センター"}</b>にお電話ください。`], labels:[`📞 ${o?"駅事務室":"お客様センター"}に電話`]},
+  {t:"車内が暑い・寒い", steps:[`<b>${cc}</b> にショートメッセージを送ってください。列車番号を書くとより早く対応できます。`,"AIチャットボット「Ttota 24」でも受け付けています（韓国語）。"], labels:["✉️ メッセージを送る","Ttota 24 チャットボット"]},
+  {t:"緊急事態です", steps:["命に関わる場合や犯罪の場合は、まず <b>112（警察）・119（消防・救急）</b> に通報してください。",`地下鉄内の状況は <b>${cc}</b> に電話・メッセージ（24時間）。駅・警備員・総合管制センターにすぐ伝わります。`], labels:["📞 112","📞 119",`✉️ ${cc} にメッセージ`]},
+  {t:"不便な点・提案がある", steps:["ホームページの<b>お客様の声（고객의 소리）</b>にお書きください。担当部署が確認して回答します。",`お急ぎの場合は <b>${cc}</b> にお電話ください。`], labels:["お客様の声",`📞 ${cc}`]},
+  {t:"係員をほめたい", steps:["お客様の声に<b>駅名・日付・時刻</b>を書いてお送りください。","お褒めの言葉は必ず本人に伝えます。"], labels:["お褒めの言葉を書く"]}
+]};
+
+/* FAQ 번역: [질문, 답] — 한국어 COMMON_FAQ / STATION_FAQ와 같은 순서 */
+const FAQ_T = {
+en:{
+ common:[
+  ["Can I top up the Climate Pass (기후동행패스) with a credit card?","Right now the Climate Pass can be topped up <b>with cash only</b>. This is different from the earlier Climate Card. The top-up method may change in the future."],
+  ["Where can I buy the Climate Card or Climate Pass?","At the <b>kiosk</b> in the station."],
+  ["I want to buy a single-journey ticket with a credit card.","Please use the <b>kiosk</b> for card payments. Older ticket machines may not accept cards even if they have a card reader."],
+  ["I have no cash and no credit card. Can I still ride?","Kiosks accept <b>mobile payments (e.g. KakaoPay)</b>. If that doesn't work, staff can show you the nearest ATM."],
+  ["My foreign card doesn't work.","Some foreign cards can't be used at the kiosk. Please withdraw cash at an ATM."],
+  ["I forgot my senior free-ride card.","You can get a single-journey senior card at the ticket machine with your <b>ID card</b>. Staff can help you."],
+  ["I think I was charged twice.","This can happen if you didn't tap out last time or tapped wrong when transferring. Please check with <b>T-money or your card company</b>."],
+  ["Where do I get my single-journey ticket deposit back?","Insert the card into the <b>deposit refund machine</b> in the station and you'll get 500 won back right away."],
+  ["The gate says my card has no entry record and won't open.","Your card may not have been tapped properly when you entered. Press the <b>call button</b> next to the gate or visit the station office. Staff will fix it right away."],
+  ["I came by elevator and couldn't tap my card.","Some stations have a card reader in front of the elevator. If not, please tell station staff."],
+  ["The ticket machine didn't give me my change.","Press the machine's <b>call button</b> or visit the station office. Staff will open the machine and check."],
+  ["I took the train in the wrong direction.","Tell nearby staff and they will let you through the emergency gate. If you tap out and go to the other side, there is no extra fare <b>within 15 minutes</b>. This may not work at some stations, so ask staff first."],
+  ["Can I go out to use the restroom and come back in?","If you tap out and re-enter at the same station <b>within 15 minutes</b>, there is no extra fare. This may not apply at some stations."],
+  ["The train is too hot or too cold.","Send a text to the Customer Center <b>1577-1234</b> and it goes straight to the driver. Please include the train number (shown above the doors)."],
+  ["I left something on the train but don't remember the car number.","Tell station staff the time you got off and the direction. They will check CCTV and look for it. If they can't find it, they will guide you to the Lost & Found Center and <b>Police Civil Service 24</b>."],
+  ["How do I get a train delay certificate?","Ask station staff, or get one on the Seoul Metro website or app."]
+ ],
+ station:{
+  gongdeok:[["Where do I take the Airport Railroad to Incheon Airport?","Go through the gate and go down to <b>B3</b>."],["Where is the restroom?","Toward <b>Exits 6 and 7</b>."],["I have luggage. Where is the elevator?","There are outside elevators near <b>Exits 2 and 5</b>."],["Where are the lockers?","Two places: near <b>Exit 5 and Exit 7</b>."],["How do I buy a T-money card or a single-journey ticket?","At the ticket machine. If you need help, visit the station office."]],
+  aeogae:[["I came down by elevator but need to buy a ticket or top up my card.","This elevator is inside the gates. Use the <b>staffed top-up machine</b> at the station office, or follow staff to exit through the speed gate and use the kiosk."]],
+  gwanghwamun:[["How do I get to Kyobo Bookstore?","<b>Exits 3 and 4</b> are closest. If you are on the other side, tap your card and cross over through the platform."],["How do I get to an exit on the other side?","Tap your card and cross through the platform. Within 15 minutes there is no extra fare. The exits are far apart, so this is easier than going above ground."],["Where is the restroom?","On B1 near <b>Exits 1 and 8</b>. If you are near other exits, use the restroom near <b>Exit 9</b>."],["I want to take an elevator near Exit 9.","The concourse near Exit 9 has no elevator. Go out through Exit 9 and use the <b>elevators at Exits 1 and 8</b>."],["I can't buy a single-journey ticket with a credit card at the ticket machine.","Card payments work <b>only at the kiosk</b>. The card reader on the older ticket machine can't be used."]],
+  jongno3ga:[["How do I get to Line 1?","<b>Going above ground is easier.</b> Leave through Exit 5 and walk straight to the main road. Turn left at the Daehan Hearing Aid shop and keep walking to Exit 1 (Line 1).<br><b>Underground:</b> go to the far end of the Line 5 platform, take the stairs up to the Line 3 transfer passage, and continue to Line 1."],["I can't exit with the single-journey ticket I bought on the Airport Railroad.","If you bought a ticket from Incheon Airport only to Gongdeok, the fare is short. Pay the <b>remaining fare</b> at the station office and you can exit."]],
+  ddp:[["Where do I take Line 2?","Tap your card at the Line 5 gate, go down to the platform and walk <b>to the far end</b>. Take the stairs or lift up to <b>B1</b>, then follow the signs on the walls and floor to Line 2."],["Where do I take Line 4?","Tap your card at the Line 5 gate, go down to the platform and walk <b>to the far end</b>. Take the stairs or lift up to <b>B2</b>, then take the escalator on the left to Line 4."],["Which exit is DDP (Dongdaemun Design Plaza)?","Exit 1 is closest, but it takes about 10 minutes underground from Line 5. It's faster to leave through <b>Exit 7</b>, walk straight the other way, cross at the intersection and turn left."]],
+  cheonggu:[["I want to take Line 6 in the opposite direction.","Use the <b>B3 transfer passage</b>. If you are in a hurry, ask staff at the station office."]],
+  haengdang:[["How do I get to Seongnam, the Suin-Bundang Line, Seongsu or Seoul Forest?","You can't transfer at Haengdang. Transfer at the next station, <b>Wangsimni</b>."],["How do I get to Muhak Girls' High School?","Take <b>Exit 3</b>. It's a bit of a walk from the exit."],["Where is Lotte Mart?","Take <b>Exit 4</b>."],["I want to reach the platform by elevator.","There are no elevators on B1 and B2 inside the station. The <b>outside elevator</b> goes straight to the platform (B3)."]],
+  majang:[["Can I transfer to Line 2 at Majang?","Majang is not a Line 2 transfer station. Transfer at <b>Wangsimni</b>. For the Line 2 Seongsu branch, walking to <b>Sindap Station</b> is fastest."],["How do I get to Majang Livestock Market?","The <b>street-level elevator</b> on the market side is closest. Staff can guide you."],["I came in by the elevator from the market. Where can I buy a ticket?","That entrance has no ticket machine. Press the <b>call button</b> on the emergency gate and staff will guide you to the ticket machines."],["I want to take the elevator up to street level.","Exit through the gate toward the elevator. If you can't find it, ask station staff."]],
+  dapsimni:[["Which exit for Haneul Hospital?","Take <b>Exit 4</b> and walk about 250 m."],["Which exit for Seoul Metro headquarters?","Take <b>Exit 5</b> and walk about 500 m."]],
+  janghanpyeong:[["Where is the deposit refund machine for single-journey tickets?","In the concourse, <b>in front of the pillar on the bench side</b>. It is away from the ticket machines."],["Where are the lockers?","<b>Near the elevator on B1.</b>"],["I came by ITX and can't exit.","Your card may not have been processed when you boarded the subway after the ITX. The station office will <b>record your entry</b>."],["I can't exit with the single-journey ticket I bought on the Airport Railroad.","If you bought a ticket from Incheon Airport only to Gongdeok, the fare is short. Pay the <b>remaining fare</b> at the station office and you can exit."]],
+  achasan:[["Which exit for Achasan Mountain or Children's Grand Park?","Achasan: <b>Exit 2</b>. Children's Grand Park (back gate): <b>Exit 4</b>."],["Where are the lockers?","<b>In the B1 elevator passage.</b> They may be hidden behind a pillar."],["I came up by elevator and couldn't tap out.","There is a card reader <b>in front of the elevator door</b> on the platform. If you missed it, use the B2 exit gate or ask staff."]],
+  gwangnaru:[["Where is the restroom?","Through the gate, on <b>B1</b>."]],
+  cheonho:[["Where is the elevator to Line 8 toward Moran?","Use the elevator <b>next to Jamong Pharmacy</b>, outside the gates."],["Where is the elevator to Line 8 toward Byeollae?","Go <b>inside the Line 5 gates</b>; it's right there on the right."],["I want to go from the Line 5 platform to Line 8 by elevator.","There is no direct elevator, so you need to change three times.<br>① From the platform (B3) take the elevator to B2 → ② take the elevator 10 m ahead to B1 → ③ come out without tapping your card, go to the concourse and take the elevator for your direction."],["I want to go from the Line 8 platform to Line 5 by elevator.","① From the Line 8 platform take the elevator to the B1 concourse → ② go toward the restroom and take the elevator opposite without tapping your card, to B2 → ③ take the elevator for your direction."],["Where are the lockers?","<b>Near the elevator on B1.</b>"],["Can I go out to use the restroom and come back in?","At Cheonho, the Line 5 and 8 gates are together, so the 15-minute re-entry may not work. Use the <b>accessible gate</b> and tell the staff."]]
+ }},
+zh:{
+ common:[
+  ["气候同行通票（기후동행패스）可以用信用卡充值吗？","目前气候同行通票<b>只能用现金</b>充值，与以前的气候同行卡不同。充值方式今后可能会改变。"],
+  ["在哪里买气候同行卡或通票？","可在车站的<b>自助售票机（Kiosk）</b>购买。"],
+  ["我想用信用卡买单程票。","刷卡请使用<b>自助售票机（Kiosk）</b>。旧式售票机即使有刷卡器也可能无法付款。"],
+  ["没有现金也没有信用卡，可以坐地铁吗？","自助售票机支持<b>移动支付（如KakaoPay）</b>。如仍无法使用，工作人员会告诉您最近的ATM。"],
+  ["我的外国银行卡无法付款。","部分外国卡无法在自助售票机使用。请在ATM取现金后购买。"],
+  ["我没带老年人优待卡。","可以在售票机用<b>身份证</b>领取一次性优待卡。如有困难，工作人员会帮助您。"],
+  ["好像被扣了两次钱。","上次下车没刷卡或换乘时刷错可能会出现这种情况。具体记录请咨询 <b>T-money 或发卡公司</b>。"],
+  ["单程票押金在哪里退？","把卡放入车站的<b>押金退还机</b>，即可立即退还500韩元。"],
+  ["闸机提示没有进站记录，打不开。","可能进站时没有刷好卡。请按闸机旁的<b>呼叫按钮</b>或到站务室，工作人员会马上处理。"],
+  ["我是坐电梯来的，没能刷卡。","有些车站在电梯前有刷卡机。如没有，请告诉工作人员。"],
+  ["售票机没有找零。","请按售票机上的<b>呼叫按钮</b>或到站务室，工作人员会打开机器检查。"],
+  ["我坐反方向了。","请告诉附近的工作人员，会引导您从紧急闸门通过。刷卡出站后到对面，<b>15分钟内</b>不会多扣费。部分车站因结构原因不适用，请先询问工作人员。"],
+  ["可以出去上洗手间再回来吗？","刷卡出站后在同一车站<b>15分钟内</b>再进站，不会多扣费。部分车站因结构原因可能不适用。"],
+  ["车厢太热或太冷。","发短信至客服中心 <b>1577-1234</b>，会直接转给司机。请附上列车号（车门上方）。"],
+  ["东西落在车上，不记得车厢号。","请告诉车站工作人员下车时间和方向，会通过监控等查找。如无法确认，会引导您到失物中心和<b>警察民愿24</b>。"],
+  ["如何开具列车延误证明？","可以向车站工作人员申请，或在首尔交通公社官网·APP开具。"]
+ ],
+ station:{
+  gongdeok:[["去仁川机场的机场铁路在哪里坐？","通过闸机后下到<b>地下3层</b>。"],["洗手间在哪里？","在<b>6、7号出口</b>方向。"],["我有行李箱，电梯在哪里？","<b>2、5号出口</b>附近有室外电梯。"],["行李寄存柜在哪里？","<b>5号出口和7号出口</b>附近两处。"],["怎么买T-money卡或单程票？","可在售票机购买。如有困难，请到站务室，工作人员会帮您。"]],
+  aeogae:[["我坐电梯下来，但需要买票或充值。","这部电梯在闸机内侧。请使用站务室的<b>人工充值机</b>，或按工作人员指引从快速闸门出去使用自助售票机。"]],
+  gwanghwamun:[["教保文库怎么走？","<b>3、4号出口</b>最近。如在对面，请刷卡后经站台到对面。"],["怎么去对面的出口？","刷卡后经站台到对面，15分钟内不会多扣费。出口之间距离较远，比走地面方便。"],["洗手间在哪里？","在<b>1、8号出口</b>方向的地下1层。在其他出口附近的话，请使用<b>9号出口</b>方向的洗手间。"],["我想在9号出口附近坐电梯。","9号出口方向的大厅没有电梯。请从9号出口出去，使用<b>1、8号出口的电梯</b>。"],["售票机不能用信用卡买单程票。","刷卡<b>只能在自助售票机</b>。旧式售票机的刷卡器无法使用。"]],
+  jongno3ga:[["1号线怎么坐？","<b>走地面更方便。</b>从5号出口出去直走到大路，在大韩助听器店左转，继续直走就是1号出口（1号线）。<br><b>走地下：</b>走到5号线站台另一端，上楼梯到3号线换乘通道，穿过后就是1号线。"],["在机场铁路买的单程票无法出站。","如果从仁川机场只买到孔德站，票价不足。请在站务室<b>补交差额</b>后出站。"]],
+  ddp:[["2号线在哪里坐？","在5号线闸机刷卡后下到站台，<b>一直走到站台尽头</b>。走楼梯或电梯上到<b>地下1层</b>，按墙面和地面的指示到2号线。"],["4号线在哪里坐？","在5号线闸机刷卡后下到站台，<b>一直走到站台尽头</b>。走楼梯或电梯上到<b>地下2层</b>，乘左侧扶梯到4号线。"],["DDP（东大门设计广场）是几号出口？","最近的是1号出口，但从5号线走地下约需10分钟。从<b>7号出口</b>出去往反方向直走，在十字路口过马路后左转更快。"]],
+  cheonggu:[["我想坐反方向的6号线。","请使用<b>地下3层换乘通道</b>。着急的话请询问站务室工作人员。"]],
+  haengdang:[["城南、水仁·盆唐线、圣水、首尔林怎么去？","杏堂站无法换乘。请在下一站<b>往十里站</b>换乘。"],["无鹤女高怎么走？","从<b>3号出口</b>出去，需要走一段路。"],["乐天玛特在哪里？","从<b>4号出口</b>出去。"],["我想坐电梯到站台。","站内地下1、2层没有电梯。乘<b>室外电梯</b>可直达站台（地下3层）。"]],
+  majang:[["马场站可以换乘2号线吗？","马场站不是2号线换乘站。请在<b>往十里站</b>换乘。去2号线圣水支线的话，步行到<b>新踏站</b>最快。"],["马场畜产品市场怎么走？","市场一侧的<b>地面电梯</b>最近。工作人员可以为您指路。"],["我从市场那边的电梯进来，在哪里买票？","那个入口没有售票机。请按紧急闸门上的<b>呼叫按钮</b>，工作人员会带您去售票机。"],["我想坐电梯到地面。","请从电梯方向的闸机出去。找不到的话请询问工作人员。"]],
+  dapsimni:[["天空医院（하늘병원）是几号出口？","从<b>4号出口</b>出去，步行约250米。"],["首尔交通公社总部是几号出口？","从<b>5号出口</b>出去，步行约500米。"]],
+  janghanpyeong:[["单程票押金退还机在哪里？","在大厅<b>长椅一侧的柱子前</b>，与售票机分开放置。"],["行李寄存柜在哪里？","在<b>地下1层电梯附近</b>。"],["我坐ITX来的，无法出站。","下ITX后换乘地铁时可能没有进站记录。请到站务室，会为您<b>补录进站</b>。"],["在机场铁路买的单程票无法出站。","如果从仁川机场只买到孔德站，票价不足。请在站务室<b>补交差额</b>后出站。"]],
+  achasan:[["峨嵯山、儿童大公园是几号出口？","峨嵯山：<b>2号出口</b>；儿童大公园后门：<b>4号出口</b>。"],["行李寄存柜在哪里？","在<b>地下1层电梯通道</b>，可能被柱子挡住。"],["我坐电梯上来，没能刷卡出站。","站台<b>电梯门前</b>有出站刷卡机。错过的话请走地下2层出站闸机或询问工作人员。"]],
+  gwangnaru:[["洗手间在哪里？","通过闸机后在<b>地下1层</b>。"]],
+  cheonho:[["8号线往牡丹方向的电梯在哪里？","在闸机外，<b>柚子药店（자몽약국）旁</b>的电梯。"],["8号线往别内方向的电梯在哪里？","进入<b>5号线闸机内侧</b>，右手边就是。"],["我想从5号线站台坐电梯到8号线。","没有直达电梯，需要换乘三次。<br>① 站台（地下3层）乘电梯到地下2层 → ② 乘前方10米的电梯到地下1层 → ③ 不刷卡出来，到大厅后乘您方向的电梯。"],["我想从8号线站台坐电梯到5号线。","① 从8号线站台乘电梯到地下1层大厅 → ② 走到洗手间方向，不刷卡乘对面的电梯到地下2层 → ③ 乘您方向的电梯。"],["行李寄存柜在哪里？","在<b>地下1层电梯附近</b>。"],["可以出去上洗手间再回来吗？","千户站5号线和8号线闸机在一起，15分钟内再进站可能无法免费。请走<b>无障碍闸门</b>并告诉工作人员。"]]
+ }},
+ja:{
+ common:[
+  ["気候同行パス（기후동행패스）はクレジットカードでチャージできますか？","現在、気候同行パスは<b>現金のみ</b>でチャージできます。以前の気候同行カードとはチャージ方法が異なります。今後変わる可能性があります。"],
+  ["気候同行カード（パス）はどこで買えますか？","駅の<b>キオスク端末</b>で購入できます。"],
+  ["使い捨て交通カードをクレジットカードで買いたいです。","カード決済は<b>キオスク端末</b>をご利用ください。旧型の券売機はカード端末があっても使えない場合があります。"],
+  ["現金もクレジットカードもありません。乗れますか？","キオスク端末では<b>スマホ決済（KakaoPayなど）</b>も使えます。それでも難しい場合は、係員が近くのATMをご案内します。"],
+  ["海外のカードで支払いができません。","一部の海外カードはキオスク端末で使えません。ATMで現金を引き出してご利用ください。"],
+  ["敬老優待カードを忘れました。","券売機で<b>身分証</b>を使って使い捨ての優待カードを受け取れます。難しい場合は係員がお手伝いします。"],
+  ["運賃が2回引かれたようです。","前回降りるときにタッチしなかった場合や、乗り換え時にタッチを誤った場合に起こります。詳しくは<b>T-moneyまたはカード会社</b>にお問い合わせください。"],
+  ["使い捨て交通カードのデポジットはどこで返金されますか？","駅の<b>デポジット払戻機</b>にカードを入れると、500ウォンがすぐ戻ります。"],
+  ["「乗車処理されていないカード」と出て改札が開きません。","乗車駅でカードが正しくタッチされていない可能性があります。改札横の<b>呼び出しボタン</b>を押すか、駅事務室にお声がけください。すぐに処理します。"],
+  ["エレベーターで来たのでカードをタッチできませんでした。","エレベーター前にタッチ機がある駅もあります。ない場合は係員にお知らせください。"],
+  ["券売機からおつりが出ませんでした。","券売機の<b>呼び出しボタン</b>を押すか、駅事務室にお声がけください。係員が機械を開けて確認します。"],
+  ["反対方向の電車に乗ってしまいました。","近くの係員に伝えると、非常ゲートからご案内します。カードをタッチして反対側に移っても<b>15分以内</b>なら追加料金はかかりません。駅の構造によっては適用されないため、まず係員にお尋ねください。"],
+  ["トイレに行くため一度出て、また乗ってもいいですか？","カードをタッチして出ても、同じ駅で<b>15分以内</b>に再入場すれば追加料金はかかりません。駅の構造によっては適用されない場合があります。"],
+  ["車内が暑すぎる・寒すぎる。","お客様センター <b>1577-1234</b> にメッセージを送ると運転士にすぐ伝わります。列車番号（ドアの上の表示）も書いてください。"],
+  ["車内に忘れ物をしましたが、車両番号を覚えていません。","駅係員に降りた時刻と方向をお伝えください。防犯カメラなどで確認して探します。見つからない場合は遺失物センターと<b>警察民願24</b>をご案内します。"],
+  ["遅延証明書はどうやってもらえますか？","駅係員にお申し出いただくか、ソウル交通公社のホームページ・アプリで発行できます。"]
+ ],
+ station:{
+  gongdeok:[["仁川空港へ行く空港鉄道はどこで乗れますか？","改札を通って<b>地下3階</b>へ降りてください。"],["トイレはどこですか？","<b>6・7番出口</b>の方向にあります。"],["スーツケースがあります。エレベーターはどこですか？","<b>2・5番出口</b>の近くに屋外エレベーターがあります。"],["コインロッカーはどこですか？","<b>5番出口側と7番出口側</b>の2か所です。"],["T-moneyカードや使い捨てカードはどう買いますか？","券売機で購入できます。難しい場合は駅事務室で係員がお手伝いします。"]],
+  aeogae:[["エレベーターで降りてきましたが、切符を買うかチャージしたいです。","このエレベーターは改札の内側にあります。駅事務室の<b>有人チャージ機</b>を使うか、係員の案内でスピードゲートから出てキオスク端末をご利用ください。"]],
+  gwanghwamun:[["教保文庫へはどう行きますか？","<b>3・4番出口</b>が近いです。反対側にいる場合は、カードをタッチしてホームを通って反対側へ移ってください。"],["反対側の出口へ行くには？","カードをタッチしてホームを通って移動してください。15分以内なら追加料金はかかりません。出口同士が離れているので、地上を歩くより便利です。"],["トイレはどこですか？","<b>1・8番出口</b>側の地下1階にあります。ほかの出口付近なら<b>9番出口</b>側のトイレをご利用ください。"],["9番出口側でエレベーターに乗りたいです。","9番出口側のコンコースにはエレベーターがありません。9番出口から出て<b>1・8番出口のエレベーター</b>をご利用ください。"],["券売機でクレジットカードが使えません。","カード決済は<b>キオスク端末のみ</b>です。旧型券売機のカード端末は使えません。"]],
+  jongno3ga:[["1号線にはどう乗りますか？","<b>地上を行くほうが便利です。</b>5番出口を出て大通りまでまっすぐ進み、大韓補聴器の店で左に曲がってさらに進むと1番出口（1号線）です。<br><b>地下で行く場合：</b>5号線ホームの反対側の端まで行き、階段を上って3号線乗り換え通路を抜けると1号線です。"],["空港鉄道で買った使い捨てカードで出られません。","仁川空港からコンドク駅までの切符だと運賃が足りません。駅事務室で<b>不足分を精算</b>すると出られます。"]],
+  ddp:[["2号線はどこで乗れますか？","5号線の改札でカードをタッチしてホームへ降り、<b>ホームの端までまっすぐ</b>進んでください。階段か昇降機で<b>地下1階</b>へ上がり、壁と床の案内表示に従うと2号線です。"],["4号線はどこで乗れますか？","5号線の改札でカードをタッチしてホームへ降り、<b>ホームの端までまっすぐ</b>進んでください。階段か昇降機で<b>地下2階</b>へ上がり、左のエスカレーターに乗ると4号線です。"],["DDP（東大門デザインプラザ）は何番出口ですか？","いちばん近いのは1番出口ですが、5号線から地下で約10分かかります。<b>7番出口</b>から出て反対方向へまっすぐ進み、交差点を渡って左へ行くほうが早いです。"]],
+  cheonggu:[["6号線の反対方向に乗りたいです。","<b>地下3階の乗り換え通路</b>をご利用ください。お急ぎの場合は駅事務室の係員にお声がけください。"]],
+  haengdang:[["城南・水仁盆唐線・聖水・ソウルの森へはどう行きますか？","ヘンダン駅では乗り換えできません。次の<b>往十里（ワンシムニ）駅</b>で乗り換えてください。"],["舞鶴女子高校へはどう行きますか？","<b>3番出口</b>から出てください。出口から少し歩きます。"],["ロッテマートはどこですか？","<b>4番出口</b>から出てください。"],["エレベーターでホームへ行きたいです。","駅構内の地下1・2階にはエレベーターがありません。<b>屋外エレベーター</b>でホーム（地下3階）まで直接行けます。"]],
+  majang:[["マジャン駅で2号線に乗り換えられますか？","マジャン駅は2号線の乗換駅ではありません。<b>往十里駅</b>で乗り換えてください。2号線聖水支線へは<b>新踏（シンダプ）駅</b>まで歩くのが最も早いです。"],["馬場畜産物市場へはどう行きますか？","市場側の<b>地上エレベーター</b>が最も近いです。係員がご案内します。"],["市場側のエレベーターから入りました。切符はどこで買えますか？","その入口には券売機がありません。非常ゲートの<b>呼び出しボタン</b>を押すと、係員が券売機へご案内します。"],["地上へ出るエレベーターに乗りたいです。","エレベーター方向の改札から出てください。わからない場合は係員にお尋ねください。"]],
+  dapsimni:[["ハヌル病院は何番出口ですか？","<b>4番出口</b>から出て約250m歩いてください。"],["ソウル交通公社本社は何番出口ですか？","<b>5番出口</b>から出て約500m歩いてください。"]],
+  janghanpyeong:[["使い捨てカードのデポジット払戻機はどこですか？","コンコースの<b>ベンチ側の柱の前</b>にあります。券売機とは離れています。"],["コインロッカーはどこですか？","<b>地下1階のエレベーター付近</b>にあります。"],["ITXで来ましたが、出られません。","ITXを降りて地下鉄に乗る際に乗車処理がされていない可能性があります。駅事務室で<b>乗車処理</b>をします。"],["空港鉄道で買った使い捨てカードで出られません。","仁川空港からコンドク駅までの切符だと運賃が足りません。駅事務室で<b>不足分を精算</b>すると出られます。"]],
+  achasan:[["峨嵯山・子ども大公園は何番出口ですか？","峨嵯山は<b>2番出口</b>、子ども大公園の裏門は<b>4番出口</b>です。"],["コインロッカーはどこですか？","<b>地下1階のエレベーター通路</b>にあります。柱に隠れて見えにくいことがあります。"],["エレベーターで上がってきて、降車タッチができませんでした。","ホームの<b>エレベーター扉の前</b>に降車タッチ機があります。見逃した場合は地下2階の降車改札か係員にお尋ねください。"]],
+  gwangnaru:[["トイレはどこですか？","改札を通って<b>地下1階</b>にあります。"]],
+  cheonho:[["8号線モラン方面のエレベーターはどこですか？","改札の外、<b>チャモン薬局の横</b>のエレベーターをご利用ください。"],["8号線ビョルレ方面のエレベーターはどこですか？","<b>5号線の改札内</b>に入るとすぐ右側にあります。"],["5号線ホームから8号線へエレベーターで行きたいです。","直通のエレベーターがないため、3回乗り換えが必要です。<br>① ホーム（地下3階）からエレベーターで地下2階 → ② 10m先のエレベーターで地下1階 → ③ カードをタッチせずに出てコンコースへ行き、行き先方向のエレベーターに乗ってください。"],["8号線ホームから5号線へエレベーターで行きたいです。","① 8号線ホームからエレベーターで地下1階コンコースへ → ② トイレの方へ進み、向かいのエレベーターにカードをタッチせずに乗って地下2階へ → ③ 行き先方向のエレベーターに乗ってください。"],["コインロッカーはどこですか？","<b>地下1階のエレベーター付近</b>にあります。"],["トイレのため一度出て、また乗ってもいいですか？","チョノ駅は5・8号線の改札が一か所に集まっているため、15分以内の再入場が適用されない場合があります。<b>交通弱者用ゲート</b>から出て、係員にお声がけください。"]]
+ }}
+};
+
 /* ========================================================= */
 
 const $ = s => document.querySelector(s);
@@ -341,7 +569,7 @@ const telHref = n => "tel:" + n.replace(/[^0-9]/g,"");
 const smsHref = n => "sms:" + n.replace(/[^0-9]/g,"");
 let current = STATIONS[0];
 
-function situations(st){
+function sitKo(st){
   const stPhone = st.phone || CONFIG.callCenter;
   const stLabel = st.phone ? `${st.name} 고객안전실` : `고객센터`;
   return [
@@ -399,13 +627,43 @@ function situations(st){
   ];
 }
 
+
+/* ── 언어 ── */
+let lang = "ko";
+const L = () => UI[lang] || UI.ko;
+const t = k => L()[k] ?? UI.ko[k];
+function stLabel(s){            // 역 이름 (언어별)
+  if(lang==="ko") return s.name;
+  const n = NAMES[lang]?.[s.id] || s.name;
+  return lang==="en" ? `${n} Station` : lang==="zh" ? `${n}站` : `${n}駅`;
+}
+const lineLabel = s => t("line")(parseInt(s.line));
+
+function situations(st){
+  const base = sitKo(st);
+  if(lang==="ko") return base;
+  const tr = SIT_T[lang]({st:stLabel(st), o:!!st.phone, cc:CONFIG.callCenter});
+  return base.map((b,i)=>({...b, t:tr[i].t, steps:tr[i].steps, note:tr[i].note||"",
+    actions:b.actions.map((a,j)=>({...a, label:tr[i].labels[j] ?? a.label}))}));
+}
+
+function faqLists(){
+  const koLocal = STATION_FAQ[current.id]||[];
+  const tr = lang==="ko" ? null : FAQ_T[lang];
+  const pick = (f,x)=> x ? {...f, q:x[0], a:x[1]} : f;
+  const local = koLocal.map((f,i)=>({...pick(f, tr?.station?.[current.id]?.[i]), local:true}));
+  const common = COMMON_FAQ.map((f,i)=>pick(f, tr?.common?.[i]));
+  return {local, common};
+}
+
 function render(){
-  $("#st-name").textContent = `${current.name} (${current.line})`;
+  const name = stLabel(current);
+  $("#st-name").innerHTML = `${name} <small style="font-size:15px;color:var(--sub);font-weight:600">${lineLabel(current)}</small>` + (lang==="ko" ? "" : `<span class="ko-name">${current.name}</span>`);
   if(current.phone){
-    $("#st-num").textContent = `고객안전실 ${current.phone}`;
+    $("#st-num").textContent = `${t("office")} ${current.phone}`;
     $("#st-call").href = telHref(current.phone);
   }else{
-    $("#st-num").textContent = `고객센터 ${CONFIG.callCenter} (24시간)`;
+    $("#st-num").textContent = `${t("cc")} ${CONFIG.callCenter} (${t("h24")})`;
     $("#st-call").href = telHref(CONFIG.callCenter);
   }
 
@@ -424,51 +682,55 @@ function render(){
   renderFaq();
 
   const ch = [
-    {ico:"📞", t:"고객센터 "+CONFIG.callCenter, d:"24시간 · 전화와 문자 모두 가능 · 사진·영상 첨부 OK", href:telHref(CONFIG.callCenter)},
-    {ico:"🤖", t:"AI 챗봇 ‘또타24’", d:"냉난방 민원, 역 정보 안내 등 24시간", href:CONFIG.chatbotUrl},
-    {ico:"💻", t:"고객의 소리 (홈페이지)", d:"불편·건의·칭찬 접수, 처리 결과 회신", href:CONFIG.vocUrl},
-    {ico:"🏢", t:`${current.name} 고객안전실`, d: current.phone ? current.phone : "역 직원에게 직접 말씀해 주세요", href: current.phone ? telHref(current.phone) : null}
+    {ico:"📞", t:`${t("cc")} ${CONFIG.callCenter}`, d:t("chCC"), href:telHref(CONFIG.callCenter)},
+    {ico:"🤖", t:t("chBot"), d:t("chBotD"), href:CONFIG.chatbotUrl},
+    {ico:"💻", t:t("chVoc"), d:t("chVocD"), href:CONFIG.vocUrl},
+    {ico:"🏢", t:`${name} ${t("office")}`, d: current.phone ? current.phone : t("chTell"), href: current.phone ? telHref(current.phone) : null}
   ];
   $("#channels").innerHTML = ch.map(c=>{
     const tag = c.href ? "a" : "div";
     const attr = c.href ? ` href="${c.href}"${c.href.startsWith("http")?' target="_blank" rel="noopener"':""}` : "";
     return `<${tag} class="ch"${attr}><span class="ico">${c.ico}</span><div><b>${c.t}</b><span>${c.d}</span></div>${c.href?'<span class="go">›</span>':""}</${tag}>`;
   }).join("");
+  saveUrl();
+}
 
+function saveUrl(){
   try{
     const url = new URL(location.href);
     url.searchParams.set("s", current.id);
+    if(lang==="ko") url.searchParams.delete("lang"); else url.searchParams.set("lang", lang);
     history.replaceState(null,"",url);
   }catch(e){}
 }
-
 
 /* ── FAQ: 처음엔 '우리 역'만, 버튼을 누르면 공통 질문까지 분류 칩과 함께 펼침 ── */
 const CATS = ["길·출구","환승","시설","요금·카드","기타"];
 let faqCat = "전체", faqOpen = false;
 function renderFaq(){
-  const local = (STATION_FAQ[current.id]||[]).map(f=>({...f, local:true}));
-  const all = [...local, ...COMMON_FAQ];
+  const {local, common} = faqLists();
+  const all = [...local, ...common];
   const chips = $("#faq-chips"), more = $("#faq-more");
-  $("#faq-title").textContent = `${current.name} 자주 묻는 질문`;
+  $("#faq-title").textContent = t("faqTitle")(stLabel(current));
   let list;
   if(faqOpen){
     const cats = ["전체", ...CATS.filter(k=>all.some(f=>f.c===k))];
     chips.hidden = false;
     chips.innerHTML = cats.map(k=>{
       const n = k==="전체" ? all.length : all.filter(f=>f.c===k).length;
-      return `<button class="chip" role="tab" aria-selected="${k===faqCat}" data-c="${k}">${k} <span>${n}</span></button>`;
+      const label = k==="전체" ? t("all") : (t("cats")[k]||k);
+      return `<button class="chip" role="tab" aria-selected="${k===faqCat}" data-c="${k}">${label} <span>${n}</span></button>`;
     }).join("");
     chips.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ faqCat=b.dataset.c; renderFaq(); });
     list = faqCat==="전체" ? all : all.filter(f=>f.c===faqCat);
-    more.textContent = "접기 ▲";
+    more.textContent = t("fold");
   }else{
     chips.hidden = true;
     list = local;
-    more.textContent = local.length ? `다른 질문 ${COMMON_FAQ.length}개 더 보기 ▼` : `자주 묻는 질문 ${COMMON_FAQ.length}개 보기 ▼`;
+    more.textContent = local.length ? t("more")(common.length) : t("moreNoLocal")(common.length);
   }
   more.setAttribute("aria-expanded", faqOpen);
-  $("#faq").innerHTML = list.map(f=>`<details><summary>${f.local?'<em class="tag">우리 역</em>':''}${f.q}</summary><div class="a">${f.a}</div></details>`).join("");
+  $("#faq").innerHTML = list.map(f=>`<details><summary>${f.local?`<em class="tag">${t("ours")}</em>`:''}${f.q}</summary><div class="a">${f.a}</div></details>`).join("");
 }
 
 function showAnswer(i,list,btn){
@@ -486,9 +748,33 @@ function showAnswer(i,list,btn){
   el.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
+function fillStations(){
+  const sel = $("#station"); sel.innerHTML = "";
+  STATIONS.forEach(s=>{
+    const o=document.createElement("option"); o.value=s.id;
+    o.textContent = lang==="ko" ? `${s.name} (${s.line})` : `${stLabel(s)} · ${s.name}`;
+    sel.appendChild(o);
+  });
+  sel.value = current.id;
+}
+
 function selectStation(id){
   current = STATIONS.find(s=>s.id===id) || STATIONS[0];
   $("#station").value = current.id;
+  render();
+}
+
+function setLang(l, keepMsg){
+  lang = UI[l] ? l : "ko";
+  try{ localStorage.setItem("voc-lang", lang); }catch(e){}
+  document.documentElement.lang = lang==="zh" ? "zh-Hans" : lang;
+  document.title = t("docTitle");
+  document.querySelectorAll("[data-i]").forEach(el=>{ el.textContent = t(el.dataset.i); });
+  $("#langs").innerHTML = LANGS.map(([k,n])=>`<button aria-pressed="${k===lang}" data-l="${k}" lang="${k}">${n}</button>`).join("");
+  $("#langs").querySelectorAll("button").forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+  $("#updated").textContent = t("updated") + CONFIG.updated;
+  fillStations();
+  if(!keepMsg) $("#loc-msg").textContent = "";
   render();
 }
 
@@ -506,61 +792,55 @@ function rankByDistance(lat,lng){
 }
 function locate(){
   const msg = $("#loc-msg"), btn = $("#btn-loc");
-  if(!("geolocation" in navigator)){ msg.textContent="이 기기에서는 위치 기능을 쓸 수 없어요. 역을 직접 골라 주세요."; return; }
-  btn.disabled = true; msg.textContent = "위치를 확인하는 중…";
+  if(!("geolocation" in navigator)){ msg.textContent=t("noGeo"); return; }
+  btn.disabled = true; msg.textContent = t("locating");
   navigator.geolocation.getCurrentPosition(pos=>{
     btn.disabled = false;
     const {latitude, longitude, accuracy} = pos.coords;
     const ranked = rankByDistance(latitude, longitude);
     const near = ranked[0], second = ranked[1];
-    if(!near){ msg.textContent="등록된 역 좌표가 없어요."; return; }
+    if(!near){ msg.textContent=t("noCoords"); return; }
     if(near.d > CONFIG.maxDistanceKm){
-      msg.textContent = `가까운 사업소 역이 없어요 (가장 가까운 ${near.s.name} ${near.d.toFixed(1)}km). 역을 직접 골라 주세요.`;
+      msg.textContent = t("far")(stLabel(near.s), near.d.toFixed(1));
       return;
     }
     selectStation(near.s.id);
-    const m = Math.round(near.d*1000);
-    msg.textContent = `📍 ${near.s.name} 근처예요 (약 ${m}m${accuracy>300?" · 위치 오차가 클 수 있어요":""}). 다르면 위에서 바꿔 주세요.`;
+    msg.textContent = t("near")(stLabel(near.s), Math.round(near.d*1000), accuracy>300);
     // 두 역이 비슷하게 가깝거나 오차가 크면 두 번째 후보도 제안
     if(second && (second.d - near.d < 0.25 || accuracy > 300)){
       const b = document.createElement("button");
       b.className = "btn btn-loc"; b.style.marginTop = "6px";
-      b.textContent = `혹시 ${second.s.name}인가요?`;
-      b.onclick = ()=>{ selectStation(second.s.id); msg.textContent = `${second.s.name}(으)로 바꿨어요.`; };
+      b.textContent = t("alt")(stLabel(second.s));
+      b.onclick = ()=>{ selectStation(second.s.id); msg.textContent = t("switched")(stLabel(second.s)); };
       msg.appendChild(document.createElement("br")); msg.appendChild(b);
     }
   }, err=>{
     btn.disabled = false;
-    msg.textContent = err.code===1 ? "위치 권한이 꺼져 있어요. 역을 직접 골라 주세요."
-                     : "지하에서는 위치가 잘 안 잡힐 수 있어요. 역을 직접 골라 주세요.";
+    msg.textContent = err.code===1 ? t("denied") : t("failed");
   }, {enableHighAccuracy:true, timeout:8000, maximumAge:60000});
 }
 
 /* ── 시작 ── */
-const sel = $("#station");
-STATIONS.forEach(s=>{ const o=document.createElement("option"); o.value=s.id; o.textContent=`${s.name} (${s.line})`; sel.appendChild(o); });
-sel.onchange = ()=>{ selectStation(sel.value); $("#loc-msg").textContent=""; };
+$("#station").onchange = e=>{ selectStation(e.target.value); $("#loc-msg").textContent=""; };
 $("#btn-loc").onclick = locate;
 $("#faq-more").onclick = ()=>{
   faqOpen = !faqOpen; faqCat = "전체"; renderFaq();
   if(!faqOpen) $("#faq-title").scrollIntoView({behavior:"smooth",block:"start"});
 };
 
-const q = new URLSearchParams(location.search).get("s");
-if(q && STATIONS.some(s=>s.id===q)){
-  selectStation(q);                                   // QR로 들어온 경우: 그 역으로 고정
-  $("#loc-msg").textContent = "QR로 들어오셨어요.";
-}else{
-  selectStation(STATIONS[0].id);
-}
+const params = new URLSearchParams(location.search);
+const q = params.get("s");
+let saved = null; try{ saved = localStorage.getItem("voc-lang"); }catch(e){}
+current = STATIONS.find(s=>s.id===q) || STATIONS[0];
+setLang(params.get("lang") || saved || "ko", true);
+if(q && STATIONS.some(s=>s.id===q)) $("#loc-msg").textContent = t("qr");   // QR로 들어온 경우: 그 역으로 고정
 
 document.querySelectorAll("[data-fb]").forEach(b=>b.onclick=()=>{
   $("#fb-row").style.display="none"; $("#fb-done").style.display="block";
   if(CONFIG.surveyUrl){
-    $("#fb-more").innerHTML = `<a class="btn btn-line" style="margin-top:10px" href="${CONFIG.surveyUrl}" target="_blank" rel="noopener">한 줄 의견 남기기</a>`;
+    $("#fb-more").innerHTML = `<a class="btn btn-line" style="margin-top:10px" href="${CONFIG.surveyUrl}" target="_blank" rel="noopener">${t("fbMore")}</a>`;
   }
 });
-$("#updated").textContent = "정보 기준: " + CONFIG.updated;
 </script>
 </body>
 </html>
