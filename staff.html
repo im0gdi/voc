@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>민원 응대 가이드 · 직원용</title>
+<meta name="robots" content="noindex, nofollow">
 <!--
   ───────────────────────────────────────────────
   [관리자 안내] 직원용 · 파일 하나로 동작 (외부 연결 없음)
   - STATIONS(역 연락처), SCRIPTS(문의별 안내 멘트)만 고치면 됩니다.
-  - 내부 공유용입니다. 고객용 앱과 주소를 분리해 게시하세요.
+  - 검색엔진 노출을 막는 noindex 설정이 들어 있습니다. (주소를 아는 사람은 볼 수 있음)
+  - 업무 Q&A는 WORK 배열에서 수정합니다. (2026.10. 직원 전수조사 반영)
   ───────────────────────────────────────────────
 -->
 <style>
@@ -123,6 +125,21 @@
   [hidden]{display:none!important}
 
   :root{ --line:#1F4E8C; --line-soft:#E8F0FA; }
+  .chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 8px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;font:inherit;font-size:14px;font-weight:700;padding:8px 12px;border-radius:999px;border:1px solid var(--bd);background:#fff;color:var(--sub);cursor:pointer;min-height:36px}
+  .chip span{font-weight:500;opacity:.7;margin-left:2px}
+  .chip[aria-selected="true"]{background:var(--line);border-color:var(--line);color:#fff}
+  #w-search{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:#fff}
+  #w-search:focus{outline:2px solid var(--line);outline-offset:1px}
+  .w-only{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--sub);margin-bottom:10px}
+  .w-only input{width:18px;height:18px;accent-color:var(--line)}
+  .flag{font-size:12px;font-weight:800;border-radius:6px;padding:2px 6px;margin-right:6px;vertical-align:1px}
+  .flag.none{background:#FDECEA;color:#B42318}
+  .flag.check{background:#FEF3C7;color:#92400E}
+  .meta{font-size:13px;color:var(--sub);margin-top:8px;line-height:1.6}
+  .meta b{color:var(--ink);font-weight:700}
+  .wn{font-size:13px;background:var(--bg);border-radius:8px;padding:8px 10px;margin-top:8px}
   .dir a{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--bd);text-decoration:none}
   .dir a:last-child{border-bottom:0}
   .dir b{font-size:16px}
@@ -142,6 +159,7 @@
 <nav class="tabs" role="tablist">
   <button role="tab" data-t="rule" aria-selected="true">응대 수칙</button>
   <button role="tab" data-t="script" aria-selected="false">문의별 멘트</button>
+  <button role="tab" data-t="work" aria-selected="false">헷갈리는 업무</button>
 </nav>
 
 <!-- 응대 수칙 -->
@@ -195,6 +213,18 @@
   </section>
 </main>
 
+<!-- 헷갈리는 업무 -->
+<main class="wrap" data-v="work" hidden>
+  <section>
+    <h2>헷갈리는 업무 Q&amp;A<small id="w-count"></small></h2>
+    <input id="w-search" type="search" placeholder="검색 (예: 단체권, PSD, 마감)" aria-label="업무 검색">
+    <div class="chips" id="w-chips"></div>
+    <label class="w-only"><input type="checkbox" id="w-flag"> 답 미정·확인 필요만 보기</label>
+    <div id="w-list"></div>
+    <p class="note">출처: 2026.10. 직원 업무지원 전수조사(15개 역). 같은 질문은 하나로 합치고 제출 역을 함께 적었습니다. <b>확인 필요</b> 표시는 공식 기준을 확인한 뒤 고쳐 주세요.</p>
+  </section>
+</main>
+
 <footer class="wrap">
   광화문영업사업소 고객만족도 향상 실행과제 · 시범 운영판<br>
   <span id="updated"></span>
@@ -236,6 +266,10 @@ const SCRIPTS = [
    ["카드와 상황(어느 게이트, 몇 시)을 확인합니다.",
     "“확인해 보니 ○○ 때문입니다. 지금 바로 ○○로 처리해 드리겠습니다.”",
     "처리가 어려우면 대신 할 수 있는 방법을 함께 안내합니다."]],
+  ["💳 기후동행패스 충전·구매",
+   ["“기후동행패스는 현재 현금으로만 충전하실 수 있습니다. 예전 기후동행카드와 충전 방식이 다릅니다.”",
+    "“구매는 역 키오스크에서 하실 수 있습니다.”",
+    "현금이 없으면 키오스크 간편결제(카카오페이 등) 또는 가까운 ATM을 안내합니다."]],
   ["🌡️ 열차가 덥거나 추워요",
    ["“고객센터 1577-1234로 문자 주시면 기관사에게 바로 전달됩니다. 열차 번호를 함께 적어 주시면 더 빠릅니다.”",
     "“AI 챗봇 ‘또타24’로도 접수하실 수 있습니다.”"]],
@@ -272,6 +306,91 @@ $("#scripts").innerHTML = SCRIPTS.map(([t,lines],i)=>
   `<details${i===0?" open":""}><summary>${t}</summary><div class="a"><ol class="steps">${lines.map(l=>`<li>${l}</li>`).join("")}</ol></div></details>`
 ).join("");
 
+
+/* ── 헷갈리는 업무 (2026.10. 직원 전수조사 '헷갈리는 업무' 56건 → 중복 통합)
+   c: 분류, q: 질문, a: 답·처리 방법(배열이면 단계), r: 근거, st: 제출 역, f: 빈도,
+   flag: "none"(답 미정) | "check"(답 확인 필요), n: 비고 */
+const WORK = [
+  /* 승차권·교통카드 */
+  {c:"승차권·교통카드", q:"단체권(단체승차권)은 어떻게 발급하고 집표하나요?", a:["전산 또는 수기 발행 중 택1","편도·왕복 구분, 하차 가능 구간 주의","할인 적용 인원과 개집표 시 주의사항은 매뉴얼 확인"], r:"운수수입금 취급 매뉴얼 / 운수수입취급지침(250627)", st:"광화문·행당·장한평·답십리·천호·서대문·종로3가·동대문역사문화공원·마장", f:"1년에 몇 번", n:"9개 역이 공통으로 헷갈린다고 답함. 광화문역은 집표(하차)만 해봐서 개표(승차) 처리 경험이 없음"},
+  {c:"승차권·교통카드", q:"정기권 환불을 원하는 승객은 어떻게 응대하나요?", a:["운수수입금 취급 매뉴얼에 따라 처리"], r:"운수수입금 취급 매뉴얼", st:"장한평·답십리·천호", f:"분기 1회 이하", n:"기후동행카드 도입 뒤 정기권 이용이 줄어 경험이 적음"},
+  {c:"승차권·교통카드", q:"여행보류 반환은 어떻게 처리하나요?", a:["운수수입금 취급 매뉴얼에 따라 처리"], r:"운수수입금 취급 매뉴얼", st:"종로3가", f:"월 1회 이상", n:"빈도가 낮아 신규직원이 숙지하지 못함"},
+  {c:"승차권·교통카드", q:"조조할인 적용 시간은 언제인가요?", a:["영업 시작 ~ 06:30 (1,240원)","구간에 따른 추가운임은 할인되지 않음"], r:"운수수입 취급지침", st:"아차산", f:"주 1회 이상"},
+  {c:"승차권·교통카드", q:"해외카드 결제는 언제 되고 언제 안 되나요?", flag:"none", st:"공덕"},
+  {c:"승차권·교통카드", q:"기간권(3일권·5일권) 충전 방법은?", flag:"none", st:"공덕"},
+  {c:"승차권·교통카드", q:"기후동행패스와 기후동행카드의 차이는?", a:["(고객 응대 기준) 기후동행패스는 현금 충전만 가능, 기후동행카드는 신용카드 충전도 가능했음"], flag:"check", st:"공덕", n:"답은 다른 역 '고객 민원' 시트 답변에서 옮김. 공식 기준 확인 필요"},
+  {c:"승차권·교통카드", q:"동일역 15분 내 재개표가 안 되는 경우는?", a:["(현장 사례) 천호역처럼 5·8호선 게이트가 한곳에 모인 역, 청구역 6호선 하선 방향처럼 5호선 게이트를 쓰는 동선"], flag:"check", st:"공덕", n:"답은 천호·청구역 '고객 민원' 시트 비고에서 옮김. 공식 기준 확인 필요"},
+
+  /* 환불·보증금 */
+  {c:"환불·보증금", q:"기후동행카드 실물카드를 사고 환불을 원하면?", a:["충전 이력이 없는 카드에 한해 가능","직원이 키오스크 관리자 모드로 거래 취소","반환카드 재투입"], r:"역무매뉴얼", st:"행당·답십리", f:"분기 1회 이하"},
+  {c:"환불·보증금", q:"인식이 안 되는 1회용 교통카드의 보증금 반환 요청은?", a:["티포털에서 카드번호로 승하차 내역·환급 여부 조회","SMS 1회권 운임반환 등록","영업관리시스템 등록"], r:"운수수입금 취급지침", st:"애오개", f:"월 1회 이상"},
+  {c:"환불·보증금", q:"카드 두 개로 승차 처리됐다며 환불을 요청하면?", flag:"none", st:"공덕"},
+
+  /* 운수수입·마감 */
+  {c:"운수수입·마감", q:"돈을 넣었는데 '충전 Sign 실패'가 나면?", a:["고객 금액 반환","기기 장탈 후 수시마감","당일 충전수입금에서 해당 금액 차감해 수입금 등록"], r:"역무 매뉴얼", st:"행당·답십리", f:"1년에 몇 번", n:"절차가 길어 기억이 안 남"},
+  {c:"운수수입·마감", q:"폐표·인력반환 시 카드 사진을 첨부해야 하나요?", a:["인력반환 시에만 사진 첨부"], st:"광화문", f:"월 1회 이상", n:"최근 업무방식 변경"},
+  {c:"운수수입·마감", q:"폐표·반환권 반납 시 영업관리 폐표 관리 내역은 언제 입력하나요?", a:["발생 시: 회수 내역 입력","반납 시: 반납 내역 입력"], st:"광화문", f:"월 1회 이상", n:"사람마다 처리 방식이 다름"},
+  {c:"운수수입·마감", q:"호퍼 실사 때 수시마감은 언제 하나요?", a:["보통 회수·투입 때마다 하지만, 마지막에 한 번만 해도 됨"], st:"광화문", f:"월 1회 이상", n:"사람마다 처리 방식이 다름"},
+  {c:"운수수입·마감", q:"카드스태커 보충·회수 때도 수시마감을 하나요?", a:["수시마감 필요 없음"], st:"광화문", f:"주 1회 이상"},
+  {c:"운수수입·마감", q:"현금출납부 회수금·투입금은 기기별로 입력하나요, 총액만 입력하나요?", a:["기기별 입력이 원칙","총액만 입력해도 수입금 산정은 가능"], st:"광화문", f:"매일", n:"사람마다 처리 방식이 다름"},
+  {c:"운수수입·마감", q:"휴대용 정산기 연습 중 '열차지연' 버튼을 잘못 눌렀어요.", a:["수입금 마감 전에 수송운영처 담당자에게 상황 설명·보고"], st:"청구", f:"1년에 몇 번", n:"버튼을 눌러도 확인 팝업이 뜨지 않음"},
+  {c:"운수수입·마감", q:"여객운임요금영수증에 인상착의는 어디까지 적나요?", a:["성별, 연령, 외국인 여부 등"], r:"매뉴얼, 기존 작성자료", st:"행당", f:"분기 1회 이하"},
+
+  /* 설비·기기 */
+  {c:"설비·기기", q:"에스컬레이터가 멈추면?", a:["차폐 조치","ERP 신고","역 직원 임의 조작(리셋) 금지"], r:"공문", st:"서대문", f:"주 1회 이상", n:"민원 걱정에 직접 리셋하는 경우가 드물게 있음"},
+  {c:"설비·기기", q:"에스컬레이터 상·하행 방향 조작은?", a:["왼쪽으로 돌리면 하행, 오른쪽으로 돌리면 상행"], st:"광화문", f:"주 1회 이상"},
+  {c:"설비·기기", q:"발매기·환급기 주전원 차단 순서는?", a:["배터리 전원 차단","주전원 차단"], st:"광화문", f:"월 1회 이상"},
+  {c:"설비·기기", q:"키오스크 오류 시 초기화 방법은?", a:["화면 전환 후 kill atv → atv","전원 리셋"], r:"교육", st:"행당", f:"월 1회 이상", n:"기존 알람 삭제와 방식이 다름"},
+  {c:"설비·기기", q:"키오스크 지폐 보충은 어떻게 하나요?", a:["운수수입금 취급 매뉴얼에 따라 처리"], r:"운수수입금 취급 매뉴얼", st:"마장", f:"1년에 몇 번"},
+  {c:"설비·기기", q:"휴대용 정산기·유인충전기가 작동하지 않으면?", a:["정산기: 동전으로 뒷면 일자 나사 분리 → 배터리 분리 후 재조립, 충전기에 올려두기 → 가운데 버튼 길게 누르기","배터리가 부풀었으면 전자 분야에 고장 신고","유인충전기: 옆면 전원 스위치 끄고 다시 켜기"], st:"아차산", f:"분기 1회 이하"},
+  {c:"설비·기기", q:"행선안내게시기 불량 신고 때 모니터 번호는?", a:["광고면과 행선면에 각각 관리번호가 따로 있음"], st:"광화문", f:"월 1회 이상"},
+  {c:"설비·기기", q:"시설물 고장은 5호선·6호선 중 어디 관할로 신고하나요?", a:["5·6호선 설비 관할 평면도 확인 후 유선 또는 ERP 신고"], st:"청구", f:"월 1회 이상", n:"한 층 안에서도 구역마다 담당 부서가 다름"},
+  {c:"설비·기기", q:"시설물 누수는 어느 부서에 신고하나요?", a:["누수 원인에 따라 다름"], flag:"check", st:"광화문", f:"분기 1회 이하", n:"원인 파악이 어려움. 부서별 기준표가 있으면 보완 필요"},
+  {c:"설비·기기", q:"승강장에 누수가 생겼어요. (광나루역)", a:["광나루역은 종점·시점 환기실 배수로에 물이 자주 고임","환기실에 들어가 배수로부터 확인"], st:"광나루", f:"분기 1회 이하"},
+  {c:"설비·기기", q:"고객이 발매기 거스름돈을 못 받았다고 하면 기기에서 찾아서 주나요?", a:["(현장 사례) 기기를 열어 확인. 배출구 구석이나 벽에 붙어 있는 경우가 있음"], flag:"check", st:"공덕", n:"답은 행당·답십리역 '고객 민원' 시트 답변에서 옮김. 처리 기준 확인 필요"},
+
+  /* 안전·비상대응 */
+  {c:"안전·비상대응", q:"PSD 장애 시 조치 방법은?", a:["PSD 취급 매뉴얼에 따라 처리"], r:"PSD 취급 매뉴얼", st:"천호·신금호·동대문역사문화공원", f:"월 1회 이상"},
+  {c:"안전·비상대응", q:"PSD 수동 조작 방법은?", a:["PSD 단락","모드 '수동' 전환","열림·닫힘 취급"], st:"광화문", f:"월 1회 이상"},
+  {c:"안전·비상대응", q:"엘리베이터 갇힘 시 승객 구조 방법은?", a:["카 수동 조작 후 출입문 강제 개방","또는 119 신고"], st:"광화문·애오개", f:"1년에 몇 번", n:"직원 책임 우려"},
+  {c:"안전·비상대응", q:"열차 전호 때 문닫힘 전호와 출발 전호를 반드시 해야 하나요?", a:["(제출 답변) 상황에 따라 다르며 생략해도 무방"], flag:"check", st:"광화문", f:"주 1회 이상", n:"안전과 직결되는 내용. 사람마다 처리 방식이 달라 공식 기준 확인 필요"},
+
+  /* 근무·행정 */
+  {c:"근무·행정", q:"상황보고를 써야 하는 사고 범위와 작성법은?", a:["사상사고 처리 매뉴얼에 따라 처리"], r:"사상사고 처리 매뉴얼", st:"천호·서대문·동대문역사문화공원", f:"월 1회 이상", n:"사고 유형이 다양해 구분이 어려움"},
+  {c:"근무·행정", q:"문서 기안 때 가림 처리·비공개 설정 범위는?", a:["개인정보 포함 여부 등에 따라 다름"], flag:"check", st:"광화문", f:"주 1회 이상", n:"명확한 기준 필요"},
+
+  /* 민원·유실물 */
+  {c:"민원·유실물", q:"경찰에게 CCTV 영상·카드번호를 어디까지 제공(열람·반출)할 수 있나요?", a:["관련 공문 지침에 따라 처리"], r:"과거 공문", st:"종로3가", f:"주 1회 이상", n:"수사협조 공문만 내고 휴대폰으로 영상을 찍는 경우도 있음"},
+  {c:"민원·유실물", q:"5·6호선 열차 안 CCTV가 있나요? 어떻게 볼 수 있나요?", a:["담당 부서 번호 안내"], flag:"check", st:"청구", f:"분기 1회 이하", n:"열차 내 CCTV 현황·열람 절차를 잘 몰라 응대가 어려움"},
+  {c:"민원·유실물", q:"유실물 종결 처리 때 주민등록번호를 못 받았으면?", a:["(제출 답변) 0이나 1 등으로 입력"], flag:"check", st:"행당", f:"분기 1회 이하", n:"제출자도 맞는 방법인지 확실치 않다고 적음"}
+];
+
+/* ── 헷갈리는 업무 렌더 ── */
+const WCATS = ["승차권·교통카드","환불·보증금","운수수입·마감","설비·기기","안전·비상대응","근무·행정","민원·유실물"];
+let wCat = "전체";
+const esc = t => String(t).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+function renderWork(){
+  const kw = $("#w-search").value.trim().toLowerCase();
+  const onlyFlag = $("#w-flag").checked;
+  const base = WORK.filter(w=>(!onlyFlag||w.flag) && (!kw || [w.q,(w.a||[]).join(" "),w.r||"",w.n||"",w.st].join(" ").toLowerCase().includes(kw)));
+  $("#w-chips").innerHTML = ["전체",...WCATS].map(k=>{
+    const n = k==="전체" ? base.length : base.filter(w=>w.c===k).length;
+    return `<button class="chip" aria-selected="${k===wCat}" data-c="${k}">${k} <span>${n}</span></button>`;
+  }).join("");
+  document.querySelectorAll("#w-chips .chip").forEach(b=>b.onclick=()=>{ wCat=b.dataset.c; renderWork(); });
+  const list = wCat==="전체" ? base : base.filter(w=>w.c===wCat);
+  $("#w-count").textContent = `${list.length}건`;
+  $("#w-list").innerHTML = list.length ? list.map(w=>{
+    const tag = w.flag==="none" ? '<em class="flag none">답 미정</em>' : w.flag==="check" ? '<em class="flag check">확인 필요</em>' : "";
+    const ans = w.a ? `<ol class="steps">${w.a.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>` : '<p class="meta">아직 답이 없습니다. 아는 분이 채워 주세요.</p>';
+    return `<details><summary>${tag}${esc(w.q)}</summary><div class="a">${ans}
+      <div class="meta">${w.r?`<b>근거</b> ${esc(w.r)}<br>`:""}<b>제출 역</b> ${esc(w.st)}${w.f?` · <b>빈도</b> ${esc(w.f)}`:""}</div>
+      ${w.n?`<div class="wn">${esc(w.n)}</div>`:""}</div></details>`;
+  }).join("") : '<p class="meta">찾는 내용이 없습니다.</p>';
+}
+$("#w-search").addEventListener("input", renderWork);
+$("#w-flag").addEventListener("change", renderWork);
+renderWork();
 
 $("#updated").textContent = "정보 기준: " + UPDATED;
 </script>
